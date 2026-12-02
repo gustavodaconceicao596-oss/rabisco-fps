@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,11 +19,11 @@ jobs:
           gradle-version: 8.7
       - name: Gerar projeto Android
         run: |
-          mkdir -p android android/app android/app/src/main android/app/src/main/assets android/app/src/main/java/com/rabisco/fps android/app/src/main/res/drawable android/app/src/main/res/values
+          mkdir -p android/app/src/main/assets android/app/src/main/java/com/terramorta/game android/app/src/main/res/drawable android/app/src/main/res/values
           cat > android/settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = "RabiscoFPS"
+          rootProject.name = "TerraMorta"
           include ':app'
           EOF
           cat > android/build.gradle <<'EOF'
@@ -35,16 +37,24 @@ jobs:
           cat > android/app/build.gradle <<'EOF'
           plugins { id 'com.android.application' }
           android {
-              namespace 'com.rabisco.fps'
+              namespace 'com.terramorta.game'
               compileSdk 34
               defaultConfig {
-                  applicationId 'com.rabisco.fps'
+                  applicationId 'com.terramorta.game'
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+                  versionName ('1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0'))
               }
-              buildTypes { release { minifyEnabled false } }
+              signingConfigs {
+                  debug {
+                      storeFile file('game.keystore')
+                      storePassword 'terramorta'
+                      keyAlias 'terra'
+                      keyPassword 'terramorta'
+                  }
+              }
+              lint { abortOnError false }
               compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
           dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
@@ -53,8 +63,9 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.VIBRATE"/>
+              <uses-feature android:glEsVersion="0x00020000" android:required="true"/>
               <application
-                  android:label="Rabisco FPS"
+                  android:label="Terra Morta"
                   android:icon="@drawable/ic_launcher"
                   android:allowBackup="true"
                   android:hardwareAccelerated="true"
@@ -77,26 +88,26 @@ jobs:
           <resources>
               <style name="Game" parent="android:Theme.Material.NoActionBar">
                   <item name="android:windowFullscreen">true</item>
-                  <item name="android:windowBackground">@android:color/white</item>
-                  <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+                  <item name="android:windowBackground">@android:color/black</item>
               </style>
           </resources>
           EOF
           cat > android/app/src/main/res/drawable/ic_launcher.xml <<'EOF'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#FBF7E6" android:pathData="M0,0h108v108h-108z"/>
-              <path android:fillColor="#C0392B" android:pathData="M30,78 L36,60 L72,24 L84,36 L48,72 Z"/>
-              <path android:fillColor="#1B2A6B" android:pathData="M30,78 L36,60 L48,72 Z"/>
+              <path android:fillColor="#2A1A12" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#E0643E" android:pathData="M54,30 m-22,0 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 Z"/>
+              <path android:fillColor="#7A3A1E" android:pathData="M0,72 L108,72 L108,108 L0,108 Z"/>
+              <path android:fillColor="#1A0F0A" android:pathData="M50,86 L50,52 L45,52 L45,60 L41,60 L41,48 L45,48 L45,50 L50,50 L50,40 L58,40 L58,62 L63,62 L63,56 L67,56 L67,66 L58,66 L58,86 Z"/>
           </vector>
           EOF
-          cat > android/app/src/main/java/com/rabisco/fps/MainActivity.java <<'EOF'
-          package com.rabisco.fps;
+          cat > android/app/src/main/java/com/terramorta/game/MainActivity.java <<'EOF'
+          package com.terramorta.game;
 
           import android.app.Activity;
-          import android.content.Intent;
+          import android.graphics.Color;
           import android.os.Bundle;
           import android.view.View;
-          import android.webkit.JavascriptInterface;
+          import android.view.WindowManager;
           import android.webkit.WebResourceRequest;
           import android.webkit.WebResourceResponse;
           import android.webkit.WebSettings;
@@ -107,26 +118,19 @@ jobs:
           public class MainActivity extends Activity {
               private WebView web;
 
-              class Bridge {
-                  @JavascriptInterface
-                  public void share(String text) {
-                      Intent i = new Intent(Intent.ACTION_SEND);
-                      i.setType("text/plain");
-                      i.putExtra(Intent.EXTRA_TEXT, text);
-                      startActivity(Intent.createChooser(i, "Compartilhar"));
-                  }
-              }
-
               @Override
               protected void onCreate(Bundle b) {
                   super.onCreate(b);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   web = new WebView(this);
+                  web.setBackgroundColor(Color.BLACK);
                   setContentView(web);
                   WebSettings s = web.getSettings();
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
                   s.setMediaPlaybackRequiresUserGesture(false);
                   s.setAllowFileAccess(false);
+                  s.setAllowContentAccess(false);
                   web.setOverScrollMode(View.OVER_SCROLL_NEVER);
                   web.setLongClickable(false);
                   web.setHapticFeedbackEnabled(false);
@@ -138,7 +142,6 @@ jobs:
                           return loader.shouldInterceptRequest(r.getUrl());
                       }
                   });
-                  web.addJavascriptInterface(new Bridge(), "Android");
                   web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
               }
 
@@ -153,25 +156,107 @@ jobs:
                   }
               }
 
-              @Override protected void onPause() { super.onPause(); web.onPause(); }
-              @Override protected void onResume() { super.onResume(); web.onResume(); }
-
               @Override
-              public void onBackPressed() {
-                  // Voltar navega dentro do jogo; só fecha o app quando já está no menu.
-                  web.evaluateJavascript("(function(){if(st==='play'){cfgOpen();return 1}if(st==='cfg'){saveCfg();st=prev;return 1}if(st==='rec'||st==='about'||st==='over'){setName(0);st='menu';return 1}return 0})()",
-                          v -> { if ("0".equals(v)) finish(); });
+              protected void onPause() {
+                  super.onPause();
+                  // pausa o jogo ao sair do app
+                  web.evaluateJavascript("(function(){try{if(st==='play')pause()}catch(e){}})()", null);
+                  web.onPause();
               }
 
               @Override
-              protected void onDestroy() { web.destroy(); super.onDestroy(); }
+              protected void onResume() {
+                  super.onResume();
+                  web.onResume();
+              }
+
+              @Override
+              public void onBackPressed() {
+                  // Voltar navega dentro do jogo; so fecha o app quando ja esta no menu.
+                  web.evaluateJavascript("(function(){try{"
+                          + "if(st==='play'){pause();return 1}"
+                          + "if(st==='pause'){st='play';return 1}"
+                          + "if(st==='config'){st=cfgBack;pauseT=time;return 1}"
+                          + "if(st==='perk')return 1;"
+                          + "if(st==='menu')return 0;"
+                          + "st='menu';return 1"
+                          + "}catch(e){return 0}})()",
+                          new android.webkit.ValueCallback<String>() {
+                              @Override
+                              public void onReceiveValue(String v) {
+                                  if ("0".equals(v) || v == null || "null".equals(v)) finish();
+                              }
+                          });
+              }
+
+              @Override
+              protected void onDestroy() {
+                  web.destroy();
+                  super.onDestroy();
+              }
           }
+          EOF
+          base64 -d > android/app/game.keystore <<'EOF'
+          MIIKQgIBAzCCCewGCSqGSIb3DQEHAaCCCd0EggnZMIIJ1TCCBawGCSqGSIb3DQEHAaCCBZ0EggWZ
+          MIIFlTCCBZEGCyqGSIb3DQEMCgECoIIFQDCCBTwwZgYJKoZIhvcNAQUNMFkwOAYJKoZIhvcNAQUM
+          MCsEFJXZkBt2vOQiUDId/tWqULvucpYbAgInEAIBIDAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQB
+          KgQQzKiW2zngqfUGL9/J/bvLFQSCBNDZHtyUKE1ajRYvC9N4s02Y9o1Ty89KH98WxlR4GPw3SEDY
+          11FTDKvfQuVQoZjpZvNtCtGoYVuMdEYNhS631DE2uODHz4xT/t+RELR2E6j/0jQUTrDl3/sYIHZF
+          Z9gN62yDVqd5LdDMGQGTc97MWZoX0eQcsPIo5lS+bNXonoiVFk2X/t/dQ1N2cFgLspTtzHI2EOYj
+          wM1i/LdcKx1jQfr6ZBCJfzRJQAWt9Lh+caNLkqgSEBgGIbXds37yoPphAR4Yms0k33ykW5eA0pLx
+          A5Y5B6NBifjwsQvtm1n+UHCvfa1ENdEGgDSaiZTt+YtqiFhaK9iVXIR0t0sISu24dTNnAJylhjrY
+          QX43hidHk9fq+1pOnEgawBn2jgyBs/u4R4eXjubY45ew5u55+gjy9Q+WYYiTzSJpb9hKP4fqh7s3
+          P2QF/eGyfD8tdoF/rocIIgZh/jlbZdIMbp/4vJhoZH5TDjapjjnVPz8Rxj8pkMfPYoN60KJVCQPb
+          c/0uEP71M14GAB8PNhCkLwLmeGH+hZCokY00erI7H7qJWhoijfprOz2k4NN/2AQsEerpOzFa90RE
+          wcnlPcE3uI/7XH7KcKG5MyKcVPPagONqiTx/SR/8h72U3daPBS7MdfNYptgS16KyJg46T8C8ydAe
+          DE2fHFKjmp1fxxMxG809dJOyoeCfZfWL6lzU7N/XNaw80N5KGm0s2kTld2AB4J+DReax9K7ABbt6
+          VxOGj6l0wPbHy8AtLeeyUhILiHSpWttyT0iNgt20u5ahc87Rcz1yZsNehwbARlq2Ca0FWlCAQwyl
+          iII6F8lxY1M3WxTcnZc4UjS8pDGm9VAmDgyiXy0ngDJMRam7gA18KzwFE3KTKZZyg+GmuxGFwuk8
+          6JG/GCkYDRksWG2cx0mKVK0vMtqNTnoOuxyh1WXlAnZQ1g80Gx/8l88tRt9/my/h5FsOS9/M/HQS
+          ECchkPcueeQTavF4IHsmQNpWIuczhcgEmWz5pbp7Xd9wxmfRM3EQBFbz9qYczJrZ9HJNtu93CeRm
+          jpvWzd6hHSZHpacepY9Z7eJUdn3SUXC3VdmGaWbq/pJTjG3uOGIdvVitp1P052IWdNS52iCa2dLH
+          oFEIOPu+vcQHEWTGy2CKjbjeFzINFI5rWED6LzBid2HI72hjOR7LwgbUU3uDlVcOCBd4JxnaTuAo
+          LF8q3QDZ1hcWDg34FRIVDRwaabEXneWPPRl+5UFb3nHupXoSSlYyec5h9uB8265qQUOwjiJwGk3p
+          BXVgR+oRhXphaSnkt2yJ19lPtIXe5BC2/j9VAx+tBmt86OzmBfdg/9HbLkPJ2CsEwgcfbBL0jwA4
+          fLrtxVGiK8717b6wnzmwErZks5xt63aOh9LNft6J3JBASoAq4ItWJQmWBzfgIEEdefriVm41q+f6
+          JjV9yl4GUmthNOk0XvyXyYi9mNH8/IFSUys7ehkl/YUut9Nm9bO1wgO9F9xdC5hrbZUOiD+Gjjtl
+          Bck+Kh8LT+vOal+OPJ+BLEcNgAXA2vAZD0+s0jbPgTV9Kof8eTbRgWVX6tQBfmVgPP4vEFAHKnI4
+          pULSXPCSRbZIUhWtHplX2/AWgEOnFZ8/+L4qn7/4MvkuhA6HC+KHMq1i79G0/Th9G553y+P+Kw8+
+          WzE+MBkGCSqGSIb3DQEJFDEMHgoAdABlAHIAcgBhMCEGCSqGSIb3DQEJFTEUBBJUaW1lIDE3OTYx
+          Nzk1NDIyOTUwggQhBgkqhkiG9w0BBwagggQSMIIEDgIBADCCBAcGCSqGSIb3DQEHATBmBgkqhkiG
+          9w0BBQ0wWTA4BgkqhkiG9w0BBQwwKwQUJScvm/GCvtmr18XtL9kQixQ0+T8CAicQAgEgMAwGCCqG
+          SIb3DQIJBQAwHQYJYIZIAWUDBAEqBBCSHHdZAm+PIAhwZlHnqeAkgIIDkLv74mDEc2WP9745uEK4
+          rz5Ay9tinBttnypOC32KTcQjaql2NljKgy2xFIcp5/VuJw4eF/lt3a2mQYAb4HykV6nB6+qyR5Dq
+          JZk20jRuq/fsac73H4Wx5Kltt6rxrd1kR4slw7oR5zRdaeq56zorE0aSHVjKAW6aLd4BFpy7A2oQ
+          mxVgf+zNSSJcKHWDYLQ1FgRlZH/+L2DHNPtzDNPGfHyv9+GOFjfhxLJwp44uKMVMrW80V1xLDwHF
+          ulzTOYVaiBY1/jggVxb3Msjmnk1u66APwFyO5iZOD6HfrlgY15tTYtC9BfjH+CL1Phzbf0dPqjdU
+          InUfBp2Iv+Ebh7hO9iXcHSmWx60HtdJWPP7fMaeHx49vShnFzo4PrLhv6wF1qWaGWs9isKkjXUSh
+          BipACTwgMuxmouk4oLgxPsGWUh3L3payKIA0dN7o+CqEXChhcEOYMoRDtGlhm23znp21nV48zOV5
+          sdBkv65gttbdKFUhoUvml6knOgqdPhGTdbFxDKahLJIBlg5t+2gMsyYGyiKXk/Lb6Be4Aq6S649n
+          LKyZfM+l/bdfIKQ0wIYz88VJ9I88025LH9vzK8ujkGgcwCxPGOS9d7cl7FWO+y+sbSUzqIwafxI/
+          8YYAkhP8sk9NhAh5PjEpcRYX1hcs+cAX72CwGZPm7EXA9mHwRy0vPN8kN282kinm6EXE4q/NFLsT
+          GwbY4GTQiC6oLWzfNZE8FuKH1uEXBTMe+okpE1iV2aIUNt5yev1zJN6noCXEGe28UDLXZOty2VEl
+          4/cq5czRqG7wijyZLeLWfLvbdkhxvq913GT3eQOcVzUuvexpiQ7ZRth3nc20F7+zhMcE0zfuGf2V
+          32Nh6CSjZ018ceb28nBHlJLptJml2zzgfKQp8JSZmDmza5bO/ljnf/XpoxjInNIUhllmBT51K1wm
+          ciexysxrg8DIihfIeUshW6vc5AVWkKC38To7+11PRb4hlAHfQJpSAF7d0TrLx6OYRlrtlAiIaN+0
+          CP9dmCTsauQSyPlabnL+pawFvIaoUpK95vkraFN+T3z76oeral23tV+4b86EiJ9wZh9ktVjFUkpn
+          I7r2PjFAbIA6Vs1ak8QkJAGAAbCsScUOUQQOvIaNWU9gMv78DPfjzHDX48m4nLRbApZm+AdBsS5t
+          H37lS3xOfSkmL0wMHDgb/ZE57ncMsazcuGDfDNJeslR5csik741sroNjSDBNMDEwDQYJYIZIAWUD
+          BAIBBQAEIBGPGqPI9uYGO4liPbkdvkzdGGobOd4sS9RElipLuxWXBBQb/+czzW0plYtR2mn2lS/0
+          MtF65wICJxA=
           EOF
           cp index.html android/app/src/main/assets/index.html
       - name: Compilar APK
         working-directory: android
         run: gradle assembleDebug
+      - name: Nomear APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk TerraMorta.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: rabisco-fps-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: terra-morta-apk
+          path: TerraMorta.apk
+      - name: Publicar em Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" TerraMorta.apk --repo "${{ github.repository }}" --title "Terra Morta 3D v${{ github.run_number }}" --notes "APK pronto para instalar"
