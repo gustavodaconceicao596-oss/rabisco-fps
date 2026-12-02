@@ -722,7 +722,7 @@ void main(){vec3 c=vC.rgb;float al=1.;vec3 d3=vP-uEye;float dist=length(d3);floa
  vec3 fc=mix(uFogC,uSunC,pow(max(dot(d3/dist,uSun),0.),5.)*.3);
  float f=clamp((dist-uFog.x)/(uFog.y-uFog.x),0.,1.);c=mix(c,fc,f*f*(3.-2.*f));
  c+=(hs(gl_FragCoord.xy)-.5)*.012;
- gl_FragColor=vec4(c,al);}`;
+ gl_FragColor=vec4(c,uMode<.5?0.:(uMode<1.5?min(1.,uGlow*12.):(uMode<2.5?al:0.)));}`;
 function glInit(aa){
  AAON=!!aa;try{gl=cv.getContext('webgl',{antialias:!!aa,alpha:false,stencil:true,powerPreference:'high-performance',preserveDrawingBuffer:false})||cv.getContext('experimental-webgl')}catch(e){}
  if(!gl)return false;
@@ -749,7 +749,7 @@ const PVS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec
 const PFS=`precision mediump float;varying vec2 v;uniform sampler2D t,b;uniform vec2 px,d;uniform float m,k;
 vec3 S(vec2 o){return texture2D(t,v+o*px).rgb;}float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 void main(){
- if(m<.5){vec3 c=(S(vec2(-1.,-1.))+S(vec2(1.,-1.))+S(vec2(-1.,1.))+S(vec2(1.,1.)))*.25;float l=max(c.r,max(c.g,c.b));c*=smoothstep(.66,1.,l)*1.1;gl_FragColor=vec4(c,1.);}
+ if(m<.5){vec4 p0=texture2D(t,v+px*vec2(-1.,-1.)),p1=texture2D(t,v+px*vec2(1.,-1.)),p2=texture2D(t,v+px*vec2(-1.,1.)),p3=texture2D(t,v+px*vec2(1.,1.));vec3 c=(p0.rgb*p0.a+p1.rgb*p1.a+p2.rgb*p2.a+p3.rgb*p3.a)*.25;float l=max(c.r,max(c.g,c.b));c*=smoothstep(.12,.6,l)*1.3;gl_FragColor=vec4(c,1.);}
  else if(m<1.5){vec3 c=texture2D(t,v).rgb*.227027+(texture2D(t,v+d*1.3846).rgb+texture2D(t,v-d*1.3846).rgb)*.316216+(texture2D(t,v+d*3.2308).rgb+texture2D(t,v-d*3.2308).rgb)*.0702703;gl_FragColor=vec4(c,1.);}
  else{
   vec3 M=S(vec2(0.)),nw=S(vec2(-1.,-1.)),ne=S(vec2(1.,-1.)),sw=S(vec2(-1.,1.)),se=S(vec2(1.,1.));
@@ -758,8 +758,8 @@ void main(){
   dr=clamp(dr*rc,vec2(-5.),vec2(5.))*px;
   vec3 A=.5*(texture2D(t,v+dr*(1./3.-.5)).rgb+texture2D(t,v+dr*(2./3.-.5)).rgb);vec3 Bc=A*.5+.25*(texture2D(t,v+dr*-.5).rgb+texture2D(t,v+dr*.5).rgb);
   float lB=L(Bc);vec3 c=(lB<mn||lB>mx)?A:Bc;if(mx-mn<max(.05,mx*.2))c=M;
-  vec3 bl=texture2D(b,v).rgb;c+=bl*k;c+=bl*bl*k*.6;
-  vec2 q=v-.5;c*=1.-dot(q,q)*.85;
+  vec3 bl=texture2D(b,v).rgb;c+=bl*k;
+  vec2 q=v-.5;c*=1.-dot(q,q)*.55;
   gl_FragColor=vec4(c,1.);}
 }`;
 function mkTex(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -795,7 +795,7 @@ function postDraw(){
  pass(fbB[1],txB[0],bW,bH,1,1/bW,0);pass(fbB[0],txB[1],bW,bH,1,0,1/bH);
  pass(fbB[1],txB[0],bW,bH,1,2/bW,0);pass(fbB[0],txB[1],bW,bH,1,0,2/bH);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,txB[0]);gl.activeTexture(gl.TEXTURE0);
- gl.uniform1f(PU.k,.62);pass(null,texSc,CW,CH,2,0,0);
+ gl.uniform1f(PU.k,.9);pass(null,texSc,CW,CH,2,0,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
  gl.useProgram(PRG);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE)}
 let EB=new Float32Array(STR*12000),FB=new Float32Array(STR*9000),GB=new Float32Array(STR*9000);
@@ -1012,14 +1012,14 @@ function render(cam,t){
  const B=camBasis(cam.yaw,cam.pitch);if(cam.rz){const c=Math.cos(cam.rz),sn=Math.sin(cam.rz),r=B.r,u=B.u;B.r=[r[0]*c+u[0]*sn,r[1]*c+u[1]*sn,r[2]*c+u[2]*sn];B.u=[-r[0]*sn+u[0]*c,-r[1]*sn+u[1]*c,-r[2]*sn+u[2]*c]}
  const P=m4persp(vf,CW/CH,.08,900),V=m4view(cam.x,cam.y,cam.z,B),VP=m4mul(P,V);
  const fc=M.fog;
- gl.clearColor(hor[0],hor[1],hor[2],1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
+ gl.clearColor(hor[0],hor[1],hor[2],0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
  gl.uniformMatrix4fv(UL.uVP,false,VP);gl.uniform3f(UL.uEye,cam.x,cam.y,cam.z);gl.uniform3f(UL.uSun,M.sun[0],M.sun[1],M.sun[2]);gl.uniform3f(UL.uSunC,M.sunc[0],M.sunc[1],M.sunc[2]);
  gl.uniform3f(UL.uSky,M.ambS[0],M.ambS[1],M.ambS[2]);gl.uniform3f(UL.uGnd,M.ambG[0],M.ambG[1],M.ambG[2]);gl.uniform3f(UL.uFogC,fc[0],fc[1],fc[2]);gl.uniform1f(UL.uQ,QA>=1?1:0);gl.uniform1f(UL.uGlow,0);
  /* céu */
- gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);gl.uniform3f(UL.uOff,cam.x,0,cam.z);
+ gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);gl.uniform3f(UL.uOff,cam.x,0,cam.z);gl.colorMask(true,true,true,false);
  attr(vbSky);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibSky);gl.drawElements(gl.TRIANGLES,nSky,gl.UNSIGNED_SHORT,0);
- gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);attr(vbSun);gl.drawArrays(gl.TRIANGLES,0,nSun);gl.disable(gl.BLEND);
- gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibQ);attr(vbCl);gl.uniform3f(UL.uOff,cam.x*.97,0,cam.z*.97);gl.drawElements(gl.TRIANGLES,nCl/4*6,gl.UNSIGNED_SHORT,0);
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.colorMask(true,true,true,true);attr(vbSun);gl.drawArrays(gl.TRIANGLES,0,nSun);gl.disable(gl.BLEND);gl.colorMask(true,true,true,false);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibQ);attr(vbCl);gl.uniform3f(UL.uOff,cam.x*.97,0,cam.z*.97);gl.drawElements(gl.TRIANGLES,nCl/4*6,gl.UNSIGNED_SHORT,0);gl.colorMask(true,true,true,true);
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
  /* mundo */
  gl.uniform3f(UL.uOff,0,0,0);gl.uniform2f(UL.uFog,45,260);gl.uniform1f(UL.uMode,0);attr(vbW);gl.drawElements(gl.TRIANGLES,nW/4*6,gl.UNSIGNED_SHORT,0);
@@ -1034,7 +1034,7 @@ function render(cam,t){
  if(o>0){gl.uniform1f(UL.uMode,1);gl.bindBuffer(gl.ARRAY_BUFFER,vbD);gl.bufferSubData(gl.ARRAY_BUFFER,0,EB.subarray(0,o));attr(vbD);gl.drawElements(gl.TRIANGLES,o/STR/4*6,gl.UNSIGNED_SHORT,0)}
  /* sombras projetadas do sol (uma vez por pixel, via stencil) */
  if(QA>=1){let q=0;for(const a of ACT)if(a.alive)q=emitShadows(GB,q,a);for(const R of RAG){const pe=R.p[2];q=emitShadows(GB,q,{x:pe.x,z:pe.z},ragParts(R).L)}
-  if(q>0){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);
+  if(q>0){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);
    gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);
    gl.disable(gl.STENCIL_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}}
  /* efeitos translúcidos */
@@ -1057,11 +1057,11 @@ function render(cam,t){
    const d=Math.hypot(dx,dy,dz);if(d<1.3||d>H2-.4)continue;const al=clamp((d-1.3)*.9,0,1)*clamp((H2-.4-d)*.5,0,1)*(.55+.45*Math.sin(t*1.6+i*4.1))*gk*.5,k=.012+.014*hsh(i*7.7);
    g=puffT(GB,g,cam.x+dx,yy,cam.z+dz,k*d*.35+k*.5,rr,uu,1,.95,.8,al)}}
  let ga=g;
- if(g>0){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);
+ if(g>0){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);
   gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,g));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,g/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}
  /* clarões do cano (aditivo) */
  {let q=0;for(const f of FXF){q=flashStar(GB,q,[f.x,f.y,f.z],f.s,f.r,B,.9)}
-  if(q>0){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}}
+  if(q>0){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}}
  /* arma em primeira pessoa */
  if(cam.own&&cam.own.alive){
   gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1f(UL.uMode,1);gl.uniform2f(UL.uFog,1e5,2e5);
@@ -1071,7 +1071,7 @@ function render(cam,t){
   if(r.o>0){gl.bindBuffer(gl.ARRAY_BUFFER,vbE);gl.bufferSubData(gl.ARRAY_BUFFER,0,FB.subarray(0,r.o));attr(vbE);gl.drawElements(gl.TRIANGLES,r.o/STR/4*6,gl.UNSIGNED_SHORT,0)}
   gl.uniform1f(UL.uGlow,0);
   if(r.mz&&cam.own.flash>0){const q=flashStar(GB,0,r.mz,.19+rnd()*.05,rnd()*TAU,B,.85);
-   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);
+   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);
    gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}}
  if(PP)postDraw();
  return VP}
