@@ -174,6 +174,7 @@ jobs:
               public void onBackPressed() {
                   // Voltar navega dentro do jogo; so fecha o app quando ja esta no menu.
                   web.evaluateJavascript("(function(){try{"
+                          + "if(st==='intro'){introEnd();return 1}"
                           + "if(st==='play'){pause();return 1}"
                           + "if(st==='pause'){st='play';return 1}"
                           + "if(st==='config'){st=cfgBack;pauseT=time;return 1}"
