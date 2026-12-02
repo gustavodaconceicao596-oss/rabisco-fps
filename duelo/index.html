@@ -781,7 +781,7 @@ function postEnsure(){
    gl.bindFramebuffer(gl.FRAMEBUFFER,fboSc);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texSc,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,rbSc);
    const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
    for(let i=0;i<2;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,fbB[i]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,txB[i],0)}
-   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,texFl);
    if(!ok)throw new Error('fbo')}
  }catch(e){console.error('post off',e&&e.message);POSTOK=false;gl.bindFramebuffer(gl.FRAMEBUFFER,null);return false}
  return true}
@@ -796,7 +796,7 @@ function postDraw(){
  pass(fbB[1],txB[0],bW,bH,1,2/bW,0);pass(fbB[0],txB[1],bW,bH,1,0,2/bH);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,txB[0]);gl.activeTexture(gl.TEXTURE0);
  gl.uniform1f(PU.k,.9);pass(null,texSc,CW,CH,2,0,0);
- gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texFl);
  gl.useProgram(PRG);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE)}
 let EB=new Float32Array(STR*12000),FB=new Float32Array(STR*9000),GB=new Float32Array(STR*9000);
 const FACES=[[[1,0,0],[0,0,-1],[0,1,0]],[[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]];
