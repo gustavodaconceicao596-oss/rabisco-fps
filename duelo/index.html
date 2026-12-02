@@ -172,8 +172,10 @@ h2{margin:0 0 2vmin;font-size:6vmin}
 <div id="ol" class="scr hide"><div class="pnl" style="min-width:min(88vw,104vmin)">
  <h2>JOGAR ONLINE</h2>
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
- <div id="olMain"><button class="btn g" id="oQ" style="font-size:4.6vmin;padding:2.4vmin">PARTIDA RÁPIDA</button>
-  <div class="row"><button class="btn s" id="oC">CRIAR SALA</button><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button></div><div id="olR"></div></div>
+ <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
+  <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria)</div>
+  <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
   <div class="pad" id="olPad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="x">⌫</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button data-d="0">0</button><span></span></div></div>
@@ -1518,7 +1520,7 @@ function readHuman(){let mx=IN.mx,mz=IN.mz;
  HI.dyaw=IN.dyaw;HI.dpitch=IN.dpitch;IN.jumpP=false;IN.relP=false;IN.dyaw=0;IN.dpitch=0;return HI}
 
 /* ===== ONLINE (v8): MQTT sobre WebSocket em brokers públicos (sem servidor próprio) ===== */
-const NETV=1,BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/'];
+const NETV=1,BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/','wss://mqtt.eclipseprojects.io/mqtt'];
 const TQ='dArena/v1/q',TR=c=>'dArena/v1/r/'+c;
 const NET={on:0,host:0,id:Math.random().toString(36).slice(2,10),room:'',peer:'',mq:null,lastRx:0,off:null,sendT:0,pingT:0,ping:0,ov:0,mode:'',saved:null,seek:{},t0:0,want:'',topics:[],rc:0,kin:'',stable:0,lastIds:''};
 const NOI={mx:0,mz:0,slot:-1,jump:false,fire:false,aim:false,rel:false,dyaw:0,dpitch:0};
@@ -1574,7 +1576,7 @@ const genCode=()=>String(10000+(Math.random()*90000|0));
 function olView(v){['olMain','olW','olK'].forEach((id,i)=>$(id).classList.toggle('hide',id!=='ol'+({m:'Main',w:'W',k:'K'}[v])));
  $('oB').textContent=v==='m'?'VOLTAR':'CANCELAR'}
 function olSet(t){$('olS').textContent=t}
-function olRules(){$('olR').textContent='Regras de quem cria a sala: '+MPN[S.map]+' • '+(S.mode===1?'1 ARMA':'4 ARMAS')+' • '+S.rounds+' ROUNDS'}
+function olRules(){$('oMp').textContent='MAPA: '+MPN[S.map];$('oMd').textContent=S.mode===1?'MODO: 1 ARMA':'MODO: 4 ARMAS';$('oRd').textContent=S.rounds+' ROUNDS'}
 let tstT=0;function toast(t){const e=$('tst');e.textContent=t;e.classList.remove('hide');clearTimeout(tstT);tstT=setTimeout(()=>e.classList.add('hide'),4200)}
 function netReset(){
  if(NET.mq){try{NET.mq.kill()}catch(e){}NET.mq=null}
@@ -1728,6 +1730,8 @@ function netUIInit(){
  const on=(id,fn)=>{$(id).addEventListener('click',e=>{e.stopPropagation();audioInit();sfx('click');fn()})};
  on('mOn',()=>{olOpen=true;NET.kin='';olView('m');olSet('Jogue 1x1 contra uma pessoa de verdade');olRules();setUI()});
  on('oQ',netQuick);on('oC',netCreate);
+ on('oMp',()=>{S.map=(S.map+1)%4;sSave();olRules();menuLabels()});on('oMd',()=>{S.mode^=1;sSave();olRules();menuLabels()});
+ on('oRd',()=>{const r=[3,5,7,10];S.rounds=r[(r.indexOf(S.rounds)+1)%4];sSave();olRules();menuLabels()});
  on('oJ',()=>{NET.kin='';$('olIn').textContent='_ _ _ _ _';olView('k');olSet('Digite o código da sala')});
  on('oB',()=>{if(!$('olMain').classList.contains('hide')){olOpen=false;setUI()}else{netReset();olView('m');olSet('Jogue 1x1 contra uma pessoa de verdade');olRules()}});
  $('olPad').addEventListener('click',e=>{const d=e.target.getAttribute&&e.target.getAttribute('data-d');if(d==null)return;e.stopPropagation();audioInit();sfx('click');
