@@ -284,7 +284,7 @@ function explode(x,y,z){BM.push({x,y,z,t:.45});ringFx(x,z,6.5);for(let i=0;i<3;i
  const d=Math.hypot(P.x-x,P.y+1-y,P.z-z);if(d<6)hurtP(Math.round(25*(1-d/6)))}
 function hurtP(d){if(P.sh>0)d=Math.round(d*.2);P.hp-=d;P.hitF=1;hurt=.4;CFG.vib&&navigator.vibrate?.(60);beep(110,.15);noise(.12,.16,2500)}
 // ---------- ondas e inimigos
-function nextWave(){P.wave++;P.hitF=0;if(P.wave>1){beep(600,.1);setTimeout(()=>beep(P.wave%5==0?300:850,.18),130)}bossP=P.wave%5==0;waveLeft=4+P.wave*3;spawnT=2.5;bannerT=3;if(P.wave>1){P.hp=Math.min(P.mhp,P.hp+25);for(let i=0;i<2;i++){const s=SPAWNS[R()*SPAWNS.length|0];PK.push({x:s[0],z:s[1],t:'h'})}P.score+=50*(P.wave-1);P.res+=35;P.gr=Math.min(P.gcap,P.gr+1)}}
+function nextWave(){P.wave++;P.hitF=0;if(P.wave>1){beep(600,.1);setTimeout(()=>beep(P.wave%5==0?300:850,.18),130)}bossP=P.wave%5==0;waveLeft=4+P.wave*3;spawnT=2.5;bannerT=3;if(P.wave>1){P.hp=Math.min(P.mhp,P.hp+25);for(let i=0;i<2;i++){const s=OW?(owSpawnPt()||[P.x+4,P.z+4]):SPAWNS[R()*SPAWNS.length|0];PK.push({x:s[0],z:s[1],t:'h'})}P.score+=50*(P.wave-1);P.res+=35;P.gr=Math.min(P.gcap,P.gr+1)}}
 // tipos: n normal, r rápido, t tanque, c cuspidor (b chefe)
 const TY={n:{s:1,h:1,sp:1,dm:1,pt:1},r:{s:.82,h:.55,sp:1.5,dm:.7,pt:1.2},t:{s:1.4,h:3.2,sp:.62,dm:1.5,pt:2},c:{s:1,h:.8,sp:.85,dm:.6,pt:1.5}};
 const KNAME={r:'CORREDOR',t:'BRUTO',c:'VOMITADOR'};
@@ -345,7 +345,7 @@ let PK3=[];
 function openPerks(){const ok=PERKS.filter(p=>!(p.n=='REMENDO'&&P.hp>=P.mhp*.9)&&!(p.n=='PENTE GRANDE'&&P.mm>=65)&&!(p.n=='RECARGA RÁPIDA'&&P.rl<.55));
  PK3=[];while(PK3.length<3&&ok.length){const i=R()*ok.length|0;PK3.push(ok.splice(i,1)[0])}
  st='perk';pauseT=time;clearTouch();chkAch();saveS()}
-function pickPerk(i){const p=PK3[i];if(!p)return;p.f();P.pk.push(p.n);msg2='UPGRADE: '+p.n;msg2T=3;nextWave();st='play'}
+function pickPerk(i){const p=PK3[i];if(!p)return;p.f();P.pk.push(p.n);msg2='UPGRADE: '+p.n;msg2T=3;try{nextWave()}catch(e){console.error('nextWave',e)}st='play'}
 // ---------- navegação: campo de distância (células de 2 unidades) e movimento com degrau, pulo e escalada
 function stepDir(e){const cx=((e.x-FOX)/CS)|0,cz=((e.z-FOZ)/CS)|0;if(e.x<FOX||e.z<FOZ||cx<0||cz<0||cx>=NC||cz>=NC)return null;
  const c=cx+cz*NC;let bd=FDd[c],bk=-1;
