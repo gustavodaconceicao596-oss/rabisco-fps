@@ -1520,9 +1520,9 @@ function readHuman(){let mx=IN.mx,mz=IN.mz;
  HI.dyaw=IN.dyaw;HI.dpitch=IN.dpitch;IN.jumpP=false;IN.relP=false;IN.dyaw=0;IN.dpitch=0;return HI}
 
 /* ===== ONLINE (v8): MQTT sobre WebSocket em brokers públicos (sem servidor próprio) ===== */
-const NETV=1,BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/','wss://mqtt.eclipseprojects.io/mqtt'];
+const NETV=1,BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/','wss://mqtt.eclipseprojects.io/mqtt','wss://async-mqtt.redboltz.net:10443/'];
 const TQ='dArena/v1/q',TR=c=>'dArena/v1/r/'+c;
-const NET={on:0,host:0,id:Math.random().toString(36).slice(2,10),room:'',peer:'',mq:null,lastRx:0,off:null,sendT:0,pingT:0,ping:0,ov:0,mode:'',saved:null,seek:{},t0:0,want:'',topics:[],rc:0,kin:'',stable:0,lastIds:''};
+const NET={on:0,host:0,id:Math.random().toString(36).slice(2,10),room:'',peer:'',mq:null,lastRx:0,off:null,sendT:0,pingT:0,ping:0,ov:0,mode:'',saved:null,seek:{},t0:0,want:'',topics:[],rc:0,kin:'',stable:0,lastIds:'',s0:new Set,s1:new Set,lp:{},sn:0,nb:0};
 const NOI={mx:0,mz:0,slot:-1,jump:false,fire:false,aim:false,rel:false,dyaw:0,dpitch:0};
 const nowS=()=>performance.now()/1000,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
 let olOpen=false;
@@ -1551,25 +1551,30 @@ function MQ(url,H){
  ws.onerror=()=>{};
  return q}
 function netConnect(cb){
- const bq=URLQ.get('broker'),list=bq?[bq]:BROKERS;let i=0;
- const next=()=>{if(i>=list.length){cb(false);return}
-  let st=0;const url=list[i++];
-  const tm=setTimeout(()=>{if(st===0){st=2;q.kill();next()}},5500);
-  const q=MQ(url,{
-   open(){if(st!==0)return;st=1;clearTimeout(tm);NET.mq=q;NET.topics.forEach(t=>q.sub(t));cb(true)},
+ const bq=URLQ.get('broker'),list=bq?bq.split(','):BROKERS,cons=[];let fired=0,fails=0;
+ const comp={up:0,sub(t){cons.forEach(c=>c.up&&c.q.sub(t))},unsub(t){cons.forEach(c=>c.up&&c.q.unsub(t))},pub(t,s){cons.forEach(c=>c.up&&c.q.pub(t,s))},
+  kill(){comp.up=0;clearTimeout(tm);cons.forEach(c=>{c.up=0;try{c.q.kill()}catch(e){}})}};
+ const fin=ok=>{if(fired)return;fired=1;clearTimeout(tm);if(ok){NET.mq=comp;NET.nb=list.length}else comp.kill();cb(ok)};
+ const tm=setTimeout(()=>fin(false),9000);
+ list.forEach(url=>{const c={up:0,q:null};cons.push(c);
+  c.q=MQ(url,{
+   open(){if(c.up)return;c.up=1;comp.up++;NET.topics.forEach(t=>c.q.sub(t));fin(true)},
    msg:netMsg,
-   close(){if(st===0){st=2;clearTimeout(tm);next()}else if(st===1&&NET.mq===q){NET.mq=null;netBrokerLost()}}})};
- next()}
+   close(){if(c.up){c.up=0;comp.up--;if(comp.up<=0&&NET.mq===comp){NET.mq=null;netBrokerLost()}}
+    else{fails++;if(fails>=list.length&&!comp.up)fin(false)}}})})}
 function netBrokerLost(){
  if(!(NET.on||NET.mode))return;
  if(NET.rc>=3){netLost('CONEXÃO COM O SERVIDOR PERDIDA');return}
  NET.rc++;setTimeout(()=>{if(!(NET.on||NET.mode))return;netConnect(ok=>{if(ok)NET.rc=0;else netBrokerLost()})},900)}
 function netSub(t){if(!NET.topics.includes(t))NET.topics.push(t);if(NET.mq)NET.mq.sub(t)}
 function netUnsub(t){const i=NET.topics.indexOf(t);if(i>=0)NET.topics.splice(i,1);if(NET.mq)NET.mq.unsub(t)}
-function netSend(o){if(NET.mq&&NET.room){o.f=NET.id;NET.mq.pub(TR(NET.room),JSON.stringify(o))}}
+function netPub(t,o){o.f=NET.id;o.n=NET.sn=(NET.sn||0)+1;NET.mq.pub(t,JSON.stringify(o))}
+function netSend(o){if(NET.mq&&NET.room)netPub(TR(NET.room),o)}
 function netMsg(topic,payload){
  let m;try{m=JSON.parse(payload)}catch(e){return}
  if(!m||m.f===NET.id)return;
+ if(m.n){const key=m.f+'.'+m.n;if(NET.s0.has(key)||NET.s1.has(key))return;NET.s0.add(key);if(NET.s0.size>300){NET.s1=NET.s0;NET.s0=new Set}
+  if(m.k==='p'){if(m.n<(NET.lp[m.f]||0))return;NET.lp[m.f]=m.n}}
  if(topic===TQ)netLobbyRx(m);else if(NET.room&&topic===TR(NET.room))netRoomRx(m)}
 const genCode=()=>String(10000+(Math.random()*90000|0));
 /* ----- interface do lobby ----- */
@@ -1581,19 +1586,20 @@ let tstT=0;function toast(t){const e=$('tst');e.textContent=t;e.classList.remove
 function netReset(){
  if(NET.mq){try{NET.mq.kill()}catch(e){}NET.mq=null}
  NET.mode='';NET.room='';NET.want='';NET.topics=[];NET.seek={};NET.rc=0;NET.stable=0;NET.lastIds=''}
+const netErr=()=>navigator.onLine===false?'Celular sem internet. Ligue o Wi-Fi ou os dados.':'Não consegui conectar a nenhum servidor. Troque entre Wi-Fi e dados móveis e tente de novo.';
 function netFail(msg){netReset();olView('m');olSet(msg);olRules()}
 function netQuick(){
  netReset();olView('w');olSet('Procurando adversário…');$('olCode').textContent='…';
- netConnect(ok=>{if(!ok){netFail('Sem conexão com o servidor. Tente de novo.');return}
+ netConnect(ok=>{if(!ok){netFail(netErr());return}
   NET.mode='q';NET.seek={};NET.stable=0;NET.lastIds='';NET.t0=nowS();netSub(TQ)})}
 function netCreate(){
  netReset();olView('w');olSet('Conectando…');$('olCode').textContent='…';
- netConnect(ok=>{if(!ok){netFail('Sem conexão com o servidor. Tente de novo.');return}
+ netConnect(ok=>{if(!ok){netFail(netErr());return}
   NET.room=genCode();NET.mode='h';NET.want='';NET.t0=nowS();netSub(TR(NET.room));
   $('olCode').textContent=NET.room;olSet('Passe este código para o seu amigo e aguarde')})}
 function netJoin(code){
  netReset();olView('w');olSet('Entrando na sala…');$('olCode').textContent=code;
- netConnect(ok=>{if(!ok){netFail('Sem conexão com o servidor. Tente de novo.');return}
+ netConnect(ok=>{if(!ok){netFail(netErr());return}
   NET.room=code;NET.mode='j';NET.t0=nowS();netSub(TR(code))})}
 function netLobbyRx(m){
  if(m.k==='q')NET.seek[m.f]=nowS();
@@ -1603,17 +1609,17 @@ function netLobbyRx(m){
 function netTimer(){
  if(!NET.mq)return;const t=nowS();
  if(NET.mode==='q'){
-  NET.mq.pub(TQ,JSON.stringify({k:'q',f:NET.id}));
+  netPub(TQ,{k:'q'});
   const ids=Object.keys(NET.seek).filter(k=>t-NET.seek[k]<3.5);ids.push(NET.id);ids.sort();const ix=ids.indexOf(NET.id),key=ids.join();
   if(key===NET.lastIds)NET.stable++;else{NET.stable=0;NET.lastIds=key}
   if(ix%2===0&&ids[ix+1]&&NET.stable>=3){NET.want=ids[ix+1];NET.mode='h';NET.room=genCode();NET.t0=t;netSub(TR(NET.room));olSet('Adversário encontrado!');$('olCode').textContent=''}
   else if(t-NET.t0>90){netFail('Ninguém por perto agora. Crie uma sala e chame um amigo!')}}
  else if(NET.mode==='h'){
-  if(NET.want){NET.mq.pub(TQ,JSON.stringify({k:'m',f:NET.id,g:NET.want,r:NET.room}));
+  if(NET.want){netPub(TQ,{k:'m',g:NET.want,r:NET.room});
    if(t-NET.t0>9){netUnsub(TR(NET.room));NET.room='';NET.want='';NET.mode='q';NET.stable=0;NET.t0=t;olSet('Procurando adversário…')}}
   else if(t-NET.t0>900)netFail('Tempo esgotado.')}
  else if(NET.mode==='j'){
-  NET.mq.pub(TR(NET.room),JSON.stringify({k:'hello',f:NET.id,v:NETV}));
+  netPub(TR(NET.room),{k:'hello',v:NETV});
   if(t-NET.t0>10)netFail('Sala não encontrada.')}
  else if(NET.on){
   if((ST==='fight'||ST==='count'||ST==='rend')&&t-NET.lastRx>6)netLost('CONEXÃO COM O ADVERSÁRIO PERDIDA')}}
