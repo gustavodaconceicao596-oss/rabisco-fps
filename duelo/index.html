@@ -72,6 +72,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;font-family:"A
 #bRL{right:calc(27vmin + env(safe-area-inset-right));bottom:calc(46vmin + env(safe-area-inset-bottom));width:14vmin;height:14vmin;font-size:2.5vmin}
 #bSL{right:calc(49vmin + env(safe-area-inset-right));bottom:calc(28vmin + env(safe-area-inset-bottom));width:12vmin;height:12vmin;font-size:2.4vmin}
 #bIN{right:calc(14vmin + env(safe-area-inset-right));top:calc(2.5vmin + env(safe-area-inset-top));width:9vmin;height:9vmin;font-size:1.9vmin;border-width:.5vmin}
+#bRN{left:calc(25vmin + env(safe-area-inset-left));bottom:calc(40vmin + env(safe-area-inset-bottom));width:13.5vmin;height:13.5vmin;font-size:2.5vmin}
+#bRN.on{background:rgba(70,200,90,.6);border-color:#fff}
 #bR{right:calc(30vmin + env(safe-area-inset-right));bottom:calc(31vmin + env(safe-area-inset-bottom));width:13vmin;height:13vmin;font-size:2.4vmin}
 #bP{right:calc(2vmin + env(safe-area-inset-right));top:calc(2vmin + env(safe-area-inset-top));width:10vmin;height:10vmin;font-size:4vmin;border-width:.5vmin}
 #slots{position:absolute;left:50%;bottom:calc(17.5vmin + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:1.2vmin;pointer-events:none}
@@ -154,6 +156,7 @@ h2{margin:0 0 2vmin;font-size:6vmin}
  <div class="cb" id="bA" data-b="aim">MIRA</div>
  <div class="cb" id="bR" data-b="rel">RECARR.</div>
  <div class="cb" id="bRL" data-b="roll">ROLAR</div>
+ <div class="cb" id="bRN" data-b="run">CORRER</div>
  <div class="cb" id="bSL" data-b="slide">SLIDE</div>
  <div class="cb" id="bIN" data-b="insp">INSPEC.</div>
  <div class="cb" id="bP" data-b="pause">II</div>
@@ -488,7 +491,7 @@ WP[6].cue=[[.3,'magout'],[.62,'magin'],[.82,'bolt']];
 WP[4].cue=[[.12,'cylout'],[.3,'shell'],[.48,'shell'],[.58,'shell'],[.68,'shell'],[.8,'cylin'],[.92,'spin']];
 let onHit=()=>{},onKill=()=>{};
 function mkActor(team){return{team,x:0,y:0,z:0,vx:0,vz:0,vy:0,yaw:0,pitch:0,hp:100,alive:true,gnd:true,coy:0,w:WP[0],ammo:30,cd:0,rel:0,bloom:0,ads:0,pf:false,
- wph:0,hurt:0,dead:0,recoil:0,swing:9,fireT:9,drawT:9,rp:0,pc:0,jumps:0,jbuf:0,pj:false,djT:9,rollT:0,rollCd:0,pr:false,landT:0,insp:0,smk:0,pry:0,pcd:0,slT:0,slCd:0,slk:0,sdx:0,sdz:0,sv:0,ps:false,sdT:0,lo:null,slot:0,last:0,am:[0,0,0,0],medT:0,gp:0,back:0,rdx:0,rdz:-1,ryaw:0,stepD:0,spd:0,human:false,opp:null,flash:0,fall:0,fdx:0,fdz:1,stat:{sh:0,ht:0,hs:0,dm:0},ai:null}}
+ wph:0,hurt:0,dead:0,recoil:0,swing:9,fireT:9,drawT:9,rp:0,pc:0,jumps:0,jbuf:0,pj:false,djT:9,rollT:0,rollCd:0,pr:false,landT:0,insp:0,smk:0,pry:0,pcd:0,slT:0,slCd:0,slk:0,sdx:0,sdz:0,sv:0,ps:false,sdT:0,lo:null,slot:0,last:0,am:[0,0,0,0],medT:0,gp:0,back:0,rdx:0,rdz:-1,ryaw:0,stepD:0,spd:0,run:0,human:false,opp:null,flash:0,fall:0,fdx:0,fdz:1,stat:{sh:0,ht:0,hs:0,dm:0},ai:null}}
 function giveWeapon(a,w){a.w=w;a.ammo=w.mag;a.cd=.35;a.rel=0;a.ads=0;a.bloom=0;a.recoil=0;a.pf=false;a.swing=9;a.fireT=9;a.drawT=0;a.rp=0;a.pc=0;a.lo=null;a.slot=0;a.medT=0;a.gp=0;a.back=0}
 function setLoadout(a,lo){giveWeapon(a,WP[lo[0]]);a.lo=lo.slice();a.slot=0;a.last=0;a.am=lo.map(i=>WP[i].mag||1);a.ammo=a.am[0]}
 function switchSlot(a,s){if(!a.lo||s<0||s>=a.lo.length||s===a.slot||a.gp>0||a.rollT>0)return false;
@@ -496,7 +499,7 @@ function switchSlot(a,s){if(!a.lo||s<0||s>=a.lo.length||s===a.slot||a.gp>0||a.ro
  a.am[a.slot]=a.ammo;a.last=a.slot;a.slot=s;a.w=nw;a.ammo=a.am[s];a.rel=0;a.ads=0;a.cd=.22;a.drawT=0;a.fireT=9;a.swing=9;a.rp=0;a.pc=0;a.medT=0;a.back=0;
  if(a.human)sfx('draw',1,0);else sndAt(a,'draw',.6);return true}
 function autoBack(a){if(!a.lo)return;let s=a.last;if(s===a.slot||(WP[a.lo[s]].util&&a.am[s]<=0)||s>=a.lo.length)s=0;switchSlot(a,s)}
-function revive(a,x,z,yaw){a.x=x;a.z=z;a.y=groundAt(x,z,PR);a.vx=a.vz=a.vy=0;a.yaw=yaw;a.pitch=0;a.hp=100;a.alive=true;a.gnd=true;a.dead=0;a.hurt=0;a.flash=0;a.fall=0;a.wph=0;a.spd=0;a.recoil=0;a.jumps=0;a.jbuf=0;a.djT=9;a.rollT=0;a.rollCd=0;a.pj=a.pr=false;a.medT=0;a.gp=0;a.back=0;a.landT=0;a.insp=0;a.pry=0;a.pcd=0;a.slT=0;a.slCd=0;a.slk=0}
+function revive(a,x,z,yaw){a.x=x;a.z=z;a.y=groundAt(x,z,PR);a.vx=a.vz=a.vy=0;a.yaw=yaw;a.pitch=0;a.hp=100;a.alive=true;a.gnd=true;a.dead=0;a.hurt=0;a.flash=0;a.fall=0;a.wph=0;a.spd=0;a.run=0;a.recoil=0;a.jumps=0;a.jbuf=0;a.djT=9;a.rollT=0;a.rollCd=0;a.pj=a.pr=false;a.medT=0;a.gp=0;a.back=0;a.landT=0;a.insp=0;a.pry=0;a.pcd=0;a.slT=0;a.slCd=0;a.slk=0}
 function curSpread(a){const w=a.w,sp=Math.hypot(a.vx,a.vz);
  if(w.scope&&a.ads>.6)return sp>1.5?1.6:.03;
  let s=w.sp+a.bloom+(sp>1.5?w.spM*Math.min(1,sp/7):0)+(a.gnd?0:w.spA);if(a.ads>.5)s*=w.adsK;return s}
@@ -548,7 +551,8 @@ function actorTick(a,dt,inp,frozen){
  w=a.w;
  if(a.recoil>0){const r=a.recoil*Math.min(1,dt*7);a.pitch-=r;a.recoil-=r}
  let mx=frozen?0:inp.mx,mz=frozen?0:inp.mz;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
- const sp=SPD*(w.spd||1)*(a.ads>.5?(w.scope?.65:.8):1);
+ const rw=(!frozen&&inp.run&&ml>.3&&mz>-.3&&!inp.fire&&!inp.aim&&a.ads<.3)?1:0;a.run=(a.run||0)+(rw-(a.run||0))*Math.min(1,dt*(rw?5:9));
+ const sp=SPD*(w.spd||1)*(a.ads>.5?(w.scope?.65:.8):1)*(1+.34*a.run);
  const sy=Math.sin(a.yaw),cy=Math.cos(a.yaw);
  const tvx=(cy*mx-sy*mz)*sp,tvz=(-sy*mx-cy*mz)*sp;
  a.rollCd=Math.max(0,a.rollCd-dt);a.djT+=dt;
@@ -684,7 +688,7 @@ function aiPick(a,vis,dist){const L=a.lo,cur=a.slot,am=i=>i===cur?a.ammo:a.am[i]
  if(vis&&dist<2.8)want=2;else if(cur===2&&vis&&dist<4.5)want=2;
  return want}
 function aiThink(a,ai,dt,inp,frozen){
- inp.slot=-1;inp.mx=0;inp.mz=0;inp.jump=false;inp.roll=false;inp.slide=false;inp.fire=false;inp.aim=false;inp.rel=false;inp.dyaw=0;inp.dpitch=0;
+ inp.slot=-1;inp.mx=0;inp.mz=0;inp.run=false;inp.jump=false;inp.roll=false;inp.slide=false;inp.fire=false;inp.aim=false;inp.rel=false;inp.dyaw=0;inp.dpitch=0;
  const o=a.opp,D=ai.D,w=a.w,util=!!(w.util&&a.lo);if(!a.alive||!o)return inp;
  if(frozen){return inp}
  const ex=a.x,ey=a.y+EYE,ez=a.z;
@@ -740,7 +744,7 @@ function aiThink(a,ai,dt,inp,frozen){
  if(ai.wander>0){ai.wander-=dt;mvx=ai.wx;mvz=ai.wz}
  /* converte movimento do mundo para eixos locais */
  const ml2=Math.hypot(mvx,mvz);if(ml2>1){mvx/=ml2;mvz/=ml2}
- const sy=Math.sin(a.yaw),cy=Math.cos(a.yaw);inp.mx=mvx*cy-mvz*sy;inp.mz=-(mvx*sy+mvz*cy);
+ const sy=Math.sin(a.yaw),cy=Math.cos(a.yaw);inp.mx=mvx*cy-mvz*sy;inp.mz=-(mvx*sy+mvz*cy);inp.run=!vis&&dist>14;
  if(util){
   if(w.id==='gr'){
    if(a.ammo>0&&a.gp<=0){const ld=dist/13*.5,ax=o.x+o.vx*ld,az=o.z+o.vz*ld;tY=yawTo(a.x,a.z,ax,az)+ai.errYaw*.7;tP=gPitch(a,ax,o.y+.5,az);
@@ -1361,7 +1365,7 @@ function emitViewmodel(buf,o,a,B,ex,ey,ez,t,shade){
  const kk=Math.exp(-fT*M.kd),adk=1-ads*.5;
  pz+=M.kz*kk*adk;rx+=M.kr*kk*adk;px+=(hsh(a.stat.sh*7.31)-.5)*.014*kk;rz+=(hsh(a.stat.sh*3.17)-.5)*.06*kk*(1-ads);
  const dr=1-vsm(dT/.5);py-=dr*.32;rx-=dr*.8;pz+=dr*.06;rz+=dr*.25;
- {const sp=S.spr||0;rz+=.09*sp;rx-=.05*sp;px+=.012*sp;py+=Math.sin(a.wph*2)*.004*sp}
+ {const sp=S.spr||0;rz+=.09*sp;rx-=.05*sp;px+=.012*sp;py+=Math.sin(a.wph*2)*.004*sp;const rn=a.run||0;py-=.03*rn;rx-=.2*rn;rz+=.1*rn;px+=.01*rn}
  if(a.landT>0){const k=Math.sin(PI*(1-a.landT/.3));py-=.05*k;rx-=.12*k}
  if(a.slk>0){const k=a.slk;px+=.03*k;py-=.025*k;rz+=.2*k;rx+=.08*k}
  if(a.insp>0&&a.rel<=0&&fT>.5){const u=1-a.insp/1.7,ik=vph(u,0,.18)-vph(u,.82,1);px-=.07*ik;py+=.04*ik;pz+=.05*ik;ry+=ik*(.55+.9*Math.sin(u*PI*2));rz+=ik*.35*Math.sin(u*PI*3);rx+=ik*.1}
@@ -1495,13 +1499,13 @@ function emitRag(buf,o,R,sh){const r=ragParts(R);
 
 /* ===== entrada: toque, teclado e mouse ===== */
 const IN={mx:0,mz:0,fire:0,aim:false,jumpP:false,relP:false,rollP:false,slideP:false,slotP:-1,dyaw:0,dpitch:0};
-const KEYS={};let aimTog=false,mouseAim=false,mouseFire=false,lockOn=false,lookK=1,TOUCH=false;
+const KEYS={};let aimTog=false,runTog=false,mouseAim=false,mouseFire=false,lockOn=false,lookK=1,TOUCH=false;
 const joyEl=$('joy'),jk=$('jk');let moveId=-1,jcx=0,jcy=0,jr=1;const looks={},btnT={};let fireN=0;
 function sensRad(){return(.0016+S.sens*.00042)*lookK}
 function setDown(el,on){if(el)el.classList.toggle('dn',on)}
 function press(b,on,id){
  if(b==='fire'){fireN+=on?1:-1;if(fireN<0)fireN=0;IN.fire=fireN>0?1:0;setDown($('bF'),IN.fire);setDown($('bFL'),IN.fire)}
- else if(on){if(b==='jump'){IN.jumpP=true}else if(b==='roll'){IN.rollP=true}else if(b==='slide'){IN.slideP=true}else if(b==='insp'){if(typeof PL!=='undefined'&&PL&&PL.alive&&uiPlay())PL.insp=1.7}else if(b.slice(0,4)==='slot'){IN.slotP=+b.slice(4)}else if(b==='rel'){IN.relP=true}else if(b==='aim'){aimTog=!aimTog;$('bA').classList.toggle('on',aimTog)}else if(b==='pause'){if(typeof pauseGame==='function')pauseGame()}}}
+ else if(on){if(b==='jump'){IN.jumpP=true}else if(b==='roll'){IN.rollP=true}else if(b==='slide'){IN.slideP=true}else if(b==='insp'){if(typeof PL!=='undefined'&&PL&&PL.alive&&uiPlay())PL.insp=1.7}else if(b.slice(0,4)==='slot'){IN.slotP=+b.slice(4)}else if(b==='rel'){IN.relP=true}else if(b==='aim'){aimTog=!aimTog;$('bA').classList.toggle('on',aimTog)}else if(b==='run'){runTog=!runTog;$('bRN').classList.toggle('on',runTog)}else if(b==='pause'){if(typeof pauseGame==='function')pauseGame()}}}
 function joyShow(x,y){const r=joyEl.getBoundingClientRect();const w=r.width;joyEl.style.left=(x-w/2)+'px';joyEl.style.top=(y-w/2)+'px';joyEl.style.bottom='auto';jcx=x;jcy=y;jr=w/2}
 function joyReset(){joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom='';jk.style.transform='';IN.mx=0;IN.mz=0}
 function joyMove(x,y){let dx=x-jcx,dy=y-jcy;const d=Math.hypot(dx,dy),m=jr*.9;if(d>m){dx*=m/d;dy*=m/d}jk.style.transform='translate('+dx+'px,'+dy+'px)';
@@ -1519,7 +1523,7 @@ function onTE(e){if(e.cancelable&&uiPlay())e.preventDefault();
   if(id===moveId){moveId=-1;joyReset()}
   if(btnT[id]!==undefined){press(btnT[id],false,id);delete btnT[id]}
   delete looks[id]}}
-function inputReset(){moveId=-1;joyReset();for(const k in btnT)delete btnT[k];for(const k in looks)delete looks[k];fireN=0;IN.fire=0;IN.aim=false;aimTog=false;mouseAim=false;mouseFire=false;IN.dyaw=IN.dpitch=0;IN.jumpP=IN.relP=IN.rollP=IN.slideP=false;IN.slotP=-1;
+function inputReset(){moveId=-1;joyReset();for(const k in btnT)delete btnT[k];for(const k in looks)delete looks[k];fireN=0;IN.fire=0;IN.aim=false;aimTog=false;runTog=false;$('bRN').classList.remove('on');mouseAim=false;mouseFire=false;IN.dyaw=IN.dpitch=0;IN.jumpP=IN.relP=IN.rollP=IN.slideP=false;IN.slotP=-1;
  setDown($('bF'),0);setDown($('bFL'),0);$('bA').classList.remove('on');for(const k in KEYS)KEYS[k]=false}
 let assistK=1;
 function inputInit(){
@@ -1534,10 +1538,12 @@ function inputInit(){
  document.addEventListener('pointerlockchange',()=>{lockOn=document.pointerLockElement===cv});
  document.addEventListener('mousemove',e=>{if(!lockOn||!uiPlay())return;const k=sensRad()*assistK*.9;IN.dyaw-=e.movementX*k;IN.dpitch-=e.movementY*k})}
 /* lê o estado atual para o jogador */
-const HI={mx:0,mz:0,slot:-1,roll:false,slide:false,jump:false,fire:false,aim:false,rel:false,dyaw:0,dpitch:0};
+const HI={run:false,mx:0,mz:0,slot:-1,roll:false,slide:false,jump:false,fire:false,aim:false,rel:false,dyaw:0,dpitch:0};
 function readHuman(){let mx=IN.mx,mz=IN.mz;
  if(KEYS.KeyD||KEYS.ArrowRight)mx+=1;if(KEYS.KeyA||KEYS.ArrowLeft)mx-=1;if(KEYS.KeyW||KEYS.ArrowUp)mz+=1;if(KEYS.KeyS||KEYS.ArrowDown)mz-=1;
- HI.mx=clamp(mx,-1,1);HI.mz=clamp(mz,-1,1);HI.jump=IN.jumpP||!!KEYS.Space&&false;HI.fire=!!IN.fire||mouseFire||!!KEYS.KeyF;HI.aim=aimTog||mouseAim||!!KEYS.ShiftLeft;HI.rel=IN.relP;HI.roll=IN.rollP;IN.rollP=false;HI.slide=IN.slideP;IN.slideP=false;HI.slot=IN.slotP;IN.slotP=-1;
+ HI.mx=clamp(mx,-1,1);HI.mz=clamp(mz,-1,1);
+ if(runTog&&Math.hypot(HI.mx,HI.mz)<.15){runTog=false;$('bRN').classList.remove('on')}
+ HI.run=runTog||!!KEYS.KeyE;HI.jump=IN.jumpP||!!KEYS.Space&&false;HI.fire=!!IN.fire||mouseFire||!!KEYS.KeyF;HI.aim=aimTog||mouseAim||!!KEYS.ShiftLeft;HI.rel=IN.relP;HI.roll=IN.rollP;IN.rollP=false;HI.slide=IN.slideP;IN.slideP=false;HI.slot=IN.slotP;IN.slotP=-1;
  HI.dyaw=IN.dyaw;HI.dpitch=IN.dpitch;IN.jumpP=false;IN.relP=false;IN.dyaw=0;IN.dpitch=0;return HI}
 
 /* ===== ONLINE (v8): MQTT sobre WebSocket em brokers públicos (sem servidor próprio) ===== */
@@ -1861,7 +1867,7 @@ function camUpdate(dt){
   if(p.landT>0)dip+=.11*Math.sin(PI*(1-p.landT/.3));
   if(p.slk>0){dip+=.62*p.slk;fk+=.05*p.slk;CAM.rz+=.045*p.slk}
   {const Bs=camBasis(p.yaw,0),rv=p.vx*Bs.r[0]+p.vz*Bs.r[2],tl=clamp(-rv*.0032,-.03,.03);LEAN+=(tl-LEAN)*Math.min(1,dt*8);CAM.rz+=LEAN;
-   fk+=clamp((p.spd-6.4)/2,0,1)*.035*(1-p.ads)}
+   fk+=clamp((p.spd-6.4)/2,0,1)*.035*(1-p.ads)+.03*(p.run||0)*(1-p.ads)}
   CAM.x=p.x;CAM.y=CAMY-dip;CAM.z=p.z;CAM.yaw=yaw;CAM.pitch=pit;
   const w=p.w,pk=pryK(),zf=(1-p.ads*(1-(w.zoom||1)))*(1+fk)*(1-.2*pk);CAM.rz+=.05*pk;CAM.fov=2*Math.atan(Math.tan(BASEFOV/2)*zf);lookK=zf}
  else{CAMY=Math.max(p.y+.5,CAMY-dt*2.5);const o=BOT;const dy=o.y+1.2-CAMY,dx=o.x-p.x,dz=o.z-p.z;const ty2=yawTo(0,0,dx,dz),tp=Math.atan2(dy,Math.hypot(dx,dz));
