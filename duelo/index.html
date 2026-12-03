@@ -1190,7 +1190,7 @@ function flashStar(buf,o,m,s,rot,B,al){const rr=B.r,uu=B.u;
  return o}
 
 /* ===== armas detalhadas, braços e animações em primeira pessoa ===== */
-const GB_=(x,y,z,w,h,d,c,m,g,rx,ry)=>({t:0,x,y,z,w,h,d,c:hexc(c),m:m==null?.25:m,g:g|0,rx:rx||0,ry:ry||0});
+const GB_=(x,y,z,w,h,d,c,m,g,rx,ry,rz)=>({t:0,x,y,z,w,h,d,c:hexc(c),m:m==null?.25:m,g:g|0,rx:rx||0,ry:ry||0,rz:rz||0});
 const GV_=(x,z,y0,y1,r0,r1,c,m,g)=>({t:1,v:1,x,z,y0,y1,r0,r1,c:hexc(c),m:m==null?.6:m,g:g|0});
 const RIB=(x,y,z0,n,dz,w,h,d,c,g)=>Array.from({length:n},(_,k)=>GB_(x,y,z0+k*dz,w,h,d,c,.3,g||0));
 const GC_=(x,y,z0,z1,r0,r1,c,m,g)=>({t:1,x,y,z0,z1,r0,r1,c:hexc(c),m:m==null?.6:m,g:g|0});
@@ -1269,12 +1269,7 @@ const GM={
   GB_(0,.0155,-.75,.0085,.036,.26,'#3a3f49',.9,0,.05),GB_(0,-.0035,-.75,.0095,.008,.26,'#f0f4f8',.97,0,.05),GB_(0,.0345,-.75,.011,.006,.26,'#7a808c',.9,0,.05),
   GB_(0,.032,-.91,.0085,.03,.05,'#d6dbe2',.97,0,.3),GB_(.0046,.004,-.12,.002,.012,.006,'#c9a227',.8),GB_(.0046,.004,-.15,.002,.016,.006,'#c9a227',.8),GB_(.0046,.004,-.18,.002,.01,.006,'#c9a227',.8)]},
 
- gr:{sc:1,hip:[.15,-.1,-.5],ad:[0,0,0],gp:[0,-.015,0],sp:[0,0,0],mz:[0,0,0],kz:0,kr:0,kd:10,p:[
-  ...[[-.058,-.042,.048,'#546a35'],[-.042,-.02,.068,'#5e7540'],[-.02,.004,.082,'#546a35'],[.004,.028,.084,'#5e7540'],[.028,.048,.074,'#546a35'],[.048,.062,.054,'#5e7540']].flatMap(L=>{const y=(L[0]+L[1])/2,h=L[1]-L[0]-.003;return[GB_(0,y,0,L[2],h,L[2],L[3],.3),GB_(0,y,0,L[2],h,L[2],L[3],.3,0,0,PI/4)]}),
-  ...[-.042,-.02,.004,.028,.048].map(y=>GB_(0,y,0,.07,.004,.07,'#1f2916',.2)),
-  GV_(0,0,.062,.082,.026,.017,'#4c5a2d',.4),GV_(0,0,.059,.066,.03,.03,'#d8b52a',.5),GV_(0,0,.082,.096,.019,.019,'#767c84',.8),GB_(0,.1,0,.014,.008,.014,'#a0a5ac',.85),
-  GB_(.049,.03,0,.006,.108,.026,'#b7bcc4',.85),GB_(.032,.09,0,.036,.008,.026,'#b7bcc4',.85),
-  GB_(-.032,.088,0,.03,.004,.008,'#d0d4da',.9),GB_(-.05,.088,.011,.012,.004,.004,'#d0d4da',.9),GB_(-.05,.088,-.011,.012,.004,.004,'#d0d4da',.9),GB_(-.056,.088,0,.004,.004,.026,'#d0d4da',.9)]},
+ gr:{sc:1,hip:[.15,-.1,-.5],ad:[0,0,0],gp:[0,-.05,0],sp:[0,0,0],mz:[0,0,0],kz:0,kr:0,kd:10,p:mkGrenade()},
 
  md:{sc:1,hip:[.12,-.09,-.52],ad:[0,0,0],gp:[0,.058,0],sp:[0,0,0],mz:[0,0,0],kz:0,kr:0,kd:10,p:[
   GB_(0,-.03,0,.2,.06,.085,'#f1f1f1',.2),GB_(0,-.03,0,.206,.012,.09,'#cfd2d6',.3),
@@ -1286,6 +1281,18 @@ GM.sg.p.push(...RIB(0,.0505,-.5,10,.04,.02,.004,.014,'#0b0b0c'),GB_(.0335,.025,.
 GM.sn.p.push(...RIB(0,.059,-.9,6,.1,.018,.003,.02,'#0a0b0c'),GB_(0,.03,-.62,.03,.03,.012,'#4aa8e8',.9),...RIB(.0285,0,-.5,5,.1,.002,.03,.05,'#1d2a1b'),...RIB(-.0285,0,-.5,5,.1,.002,.03,.05,'#1d2a1b'),
  GB_(0,.138,-.44,.01,.02,.01,'#ff3030',.9),GB_(0,.138,-.2,.036,.003,.05,'#0d0e10',.8));
 GM.rv.p.push(...RIB(0,.0715,-.4,8,.03,.02,.003,.01,'#2a2d33'),GB_(0,.063,-.42,.012,.012,.012,'#ff8a2c',.9),GB_(.0255,.01,-.04,.002,.06,.1,'#9aa0a6',.9),GB_(-.0255,.01,-.04,.002,.06,.1,'#9aa0a6',.9),GB_(0,-.025,-.2,.016,.016,.14,'#6d7279',.9));
+/* granada MK2 (abacaxi): gomos quadrados, tampa cônica, alavanca e argola */
+function mkGrenade(){
+ const P=[],ys=[-.062,-.043,-.022,0,.024,.05],rs=[.020,.036,.0425,.0435,.040,.030],NC=8,CB='#5f7a3a',CC='#39492a',MT='#a9b596';
+ for(let b=0;b<5;b++){
+  const y0=ys[b],y1=ys[b+1],h=y1-y0,ra=rs[b],rb=rs[b+1],r=(ra+rb)/2,yc=(y0+y1)/2,tilt=Math.atan2(rb-ra,h),cw=2*r*Math.sin(PI/NC)*.84,ch=h*.86;
+  P.push(GV_(0,0,y0,y1,ra-.0045,rb-.0045,CC,.2));
+  for(let k=0;k<NC;k++){const ps=k*2*PI/NC;P.push(GB_(Math.sin(ps)*(r-.0015),yc,Math.cos(ps)*(r-.0015),cw,ch,.009,CB,.25,0,tilt,ps))}}
+ P.push(GV_(0,0,.05,.082,.029,.0175,'#566d34',.3),GV_(0,0,.0495,.056,.0308,.0308,'#d8b52a',.5),GV_(0,0,.082,.09,.0085,.0055,'#6f8546',.35),
+  GB_(.0348,.0435,0,.004,.102,.014,MT,.85,0,0,0,.314),GB_(.04625,-.0285,0,.004,.0478,.014,MT,.85,0,0,0,-.179),
+  GB_(.0045,.094,0,.03,.004,.014,MT,.85),GB_(-.0095,.088,0,.004,.012,.014,MT,.85));
+ for(let k=0;k<10;k++){const an=k*2*PI/10;P.push(GB_(.036+.015*Math.cos(an),.072+.015*Math.sin(an),0,.0097,.0028,.0035,'#c4ccb4',.9,0,0,0,an+PI/2))}
+ return P}
 const SCW=.8;
 const vsm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const vph=(t,a,b)=>vsm((t-a)/(b-a));
@@ -1303,7 +1310,7 @@ function emitGunParts(buf,o,G,id,an,fl,sh){
   let A=GS;if(an&&p.g){const ga=p.g===1?an.mag:p.g===2?an.sl:p.g===3?an.pu:p.g===4?an.dr:an.ha;if(ga)A=aMul(GS,ga)}
   const c=p.c,r=Math.min(1,c[0]*sh+fl),g=Math.min(1,c[1]*sh+fl),b=Math.min(1,c[2]*sh+fl);
   if(p.t===1){if(p.v)o=emitCyl(buf,o,aMul(A,aMul(aT(p.x,0,p.z),aRx(-PI/2))),0,0,p.y0,p.y1,p.r0,p.r1,r,g,b,p.m);else o=emitCyl(buf,o,A,p.x,p.y,p.z0,p.z1,p.r0,p.r1,r,g,b,p.m)}
-  else if(p.rx||p.ry){o=emitBox(buf,o,aMul(A,aMul(aT(p.x,p.y,p.z),aMul(aRy(p.ry),aRx(p.rx)))),-p.w/2,-p.h/2,-p.d/2,p.w/2,p.h/2,p.d/2,r,g,b,p.m,false)}
+  else if(p.rx||p.ry||p.rz){o=emitBox(buf,o,aMul(A,aMul(aT(p.x,p.y,p.z),aMul(aRy(p.ry),aMul(aRx(p.rx),aRz(p.rz))))),-p.w/2,-p.h/2,-p.d/2,p.w/2,p.h/2,p.d/2,r,g,b,p.m,false)}
   else o=emitBox(buf,o,A,p.x-p.w/2,p.y-p.h/2,p.z-p.d/2,p.x+p.w/2,p.y+p.h/2,p.z+p.d/2,r,g,b,p.m,false)}
  return o}
 /* mão + antebraço + manga até o ombro (fora da tela) */
