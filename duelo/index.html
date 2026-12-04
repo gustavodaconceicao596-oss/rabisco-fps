@@ -216,7 +216,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v9.1</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v9.2</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -1748,23 +1748,80 @@ function MQ(url,H){
  ws.onclose=e=>{clearInterval(ka);if(!dead){dead=1;dbg((op?'caiu':'não abriu')+' ('+(e&&e.code)+')');H.close&&H.close()}};
  ws.onerror=()=>{};
  return q}
-function netConnect(cb){
- const bq=URLQ.get('broker'),list=bq?bq.split(','):BROKERS,cons=[];let fired=0,fails=0;
+/* ----- P2P (WebRTC) estilo PeerJS: sinalização pelo PeerJS Cloud (WebSocket) E pelo ntfy (HTTPS) ao mesmo tempo ----- */
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'turn:0.peerjs.com:3478',username:'peerjs',credential:'peerjsp'}];
+function P2P(host,code,H){
+ const PJ=URLQ.has('peer')?URLQ.get('peer'):'wss://0.peerjs.com/peerjs',NT=URLQ.has('ntfy')?URLQ.get('ntfy'):'https://ntfy.sh';
+ const rnd=()=>Math.random().toString(36).slice(2,10),me=host?'dAh'+code:'dAg'+rnd(),dst0='dAh'+code,tp='dArena-v1-sig-'+code,RT=TR(code);
+ const st={pj:PJ==='0'?'desligado':'conectando…',nt:NT==='0'?'desligado':'conectando…',rtc:host?'aguardando o amigo':'aguardando sinal'};
+ const ok={pj:0,nt:0};let ws=null,es=null,hb=null,rt=null,pc=null,dc=null,peer='',lastAns=null,cand=[],out=[],dead=0,opened=0,rs=0,fired=0;
+ const dbg=()=>{H.dbg&&H.dbg('peerjs '+st.pj+' · ntfy '+st.nt+' · rtc '+st.rtc)};
+ const chk=()=>{dbg();if(host&&!rs&&(ok.pj||ok.nt)){rs=1;H.open&&H.open()}};
+ const dieOnce=()=>{if(!fired&&!dead){fired=1;H.close&&H.close()}};
+ const tx=(m,again)=>{if(!m.i){m.s=me;m.i=rnd()+rnd()}
+  if(ws&&ws.readyState===1)try{ws.send(JSON.stringify({type:m.t==='o'?'OFFER':m.t==='a'?'ANSWER':'CANDIDATE',dst:m.d,payload:m}))}catch(e){}
+  if(NT!=='0'&&!(again&&m.t==='c'))try{fetch(NT+'/'+tp,{method:'POST',body:JSON.stringify(m),cache:'no-store'}).catch(()=>{})}catch(e){}};
+ const mkPc=()=>{const p=new RTCPeerConnection({iceServers:ICE});
+  p.onicecandidate=e=>{if(e.candidate&&peer&&out.length<14){const m={t:'c',d:peer,p:e.candidate.toJSON()};out.push(m);tx(m)}};
+  p.oniceconnectionstatechange=()=>{const s=p.iceConnectionState;st.rtc=s==='checking'?'testando a rede…':s==='failed'?'falhou (a rede bloqueia P2P)':(s==='connected'||s==='completed')?'ok':s;
+   if(s==='failed'&&!opened&&!host)dieOnce();dbg()};
+  return p};
+ const att=ch=>{dc=ch;ch.onopen=()=>{if(opened)return;opened=1;st.rtc='ok';clearInterval(rt);dbg();H.open&&H.open()};
+  ch.onmessage=e=>{if(typeof e.data==='string')H.msg&&H.msg(RT,e.data)}};
+ const go=async()=>{if(host||pc||dead)return;
+  try{pc=mkPc();peer=dst0;att(pc.createDataChannel('d'));const o=await pc.createOffer();await pc.setLocalDescription(o);
+   const m={t:'o',d:dst0,p:{type:o.type,sdp:o.sdp}};out.unshift(m);tx(m);st.rtc='oferta enviada';dbg();let n=0;
+   rt=setInterval(()=>{if(opened||dead||++n>9){clearInterval(rt);return}out.forEach(x=>tx(x,1))},2000)}
+  catch(e){st.rtc='erro: '+(e.message||e);dbg()}};
+ const onSig=async m=>{
+  if(!m||typeof m!=='object'||m.d!==me||dead)return;
+  try{
+   if(host){if(opened)return;
+    if(m.t==='o'){
+     if(pc&&peer===m.s){if(lastAns){tx(lastAns,1);out.forEach(x=>tx(x,1))}return}
+     if(pc){try{pc.close()}catch(e){}}
+     pc=mkPc();peer=m.s;out=[];lastAns=null;pc.ondatachannel=e=>att(e.channel);
+     await pc.setRemoteDescription(m.p);const mine=cand.filter(c=>c.s===peer);cand=[];
+     for(const c of mine)await pc.addIceCandidate(c.p).catch(()=>{});
+     const a=await pc.createAnswer();await pc.setLocalDescription(a);
+     lastAns={t:'a',d:peer,p:{type:a.type,sdp:a.sdp}};tx(lastAns);st.rtc='resposta enviada';dbg()}
+    else if(m.t==='c'){if(pc&&peer===m.s&&pc.remoteDescription)pc.addIceCandidate(m.p).catch(()=>{});else cand.push({s:m.s,p:m.p})}}
+   else{if(m.s!==dst0)return;
+    if(m.t==='a'){if(pc&&!pc.remoteDescription){await pc.setRemoteDescription(m.p);const l=cand;cand=[];for(const c of l)await pc.addIceCandidate(c).catch(()=>{})}}
+    else if(m.t==='c'){if(pc&&pc.remoteDescription)pc.addIceCandidate(m.p).catch(()=>{});else cand.push(m.p)}}
+  }catch(e){st.rtc='erro: '+(e.message||e);dbg()}};
+ if(typeof RTCPeerConnection==='undefined'){st.rtc='sem WebRTC neste aparelho';st.pj=st.nt='—';setTimeout(()=>{dbg();dieOnce()},0)}
+ else{
+  if(PJ!=='0')try{ws=new WebSocket(PJ+'?key=peerjs&id='+me+'&token='+rnd()+'&version=1.5.4');
+   ws.onopen=()=>{st.pj='abriu, aguardando…';dbg()};
+   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.type==='OPEN'){ok.pj=1;st.pj='ok';clearInterval(hb);hb=setInterval(()=>{try{ws.send('{"type":"HEARTBEAT"}')}catch(x){}},8000);chk();go()}
+    else if(m.type==='ID-TAKEN'){st.pj='código já em uso';dbg()}
+    else if(m.payload&&(m.type==='OFFER'||m.type==='ANSWER'||m.type==='CANDIDATE'))onSig(m.payload)};
+   ws.onclose=ev=>{st.pj=ok.pj?'caiu':'falhou ('+(ev&&ev.code)+')';ok.pj=0;dbg()};ws.onerror=()=>{}}catch(e){st.pj='erro'}
+  if(NT!=='0')try{es=new EventSource(NT+'/'+tp+'/sse?since=1m');
+   es.onopen=()=>{ok.nt=1;st.nt='ok';chk();go()};
+   es.onmessage=e=>{let o,m;try{o=JSON.parse(e.data)}catch(x){return}if(o.event!=='message'||!o.message)return;try{m=JSON.parse(o.message)}catch(x){return}onSig(m)};
+   es.onerror=()=>{if(!ok.nt)st.nt='sem resposta';dbg()}}catch(e){st.nt='erro'}
+  dbg()}
+ return{sub(){},unsub(){},pub(t,s){if(t===RT&&dc&&dc.readyState==='open')try{dc.send(s)}catch(e){}},
+  kill(){dead=1;clearInterval(hb);clearInterval(rt);try{ws&&ws.close()}catch(e){}try{es&&es.close()}catch(e){}try{dc&&dc.close()}catch(e){}try{pc&&pc.close()}catch(e){}}}}
+function netConnect(cb,opt){
+ const bq=URLQ.get('broker'),list=bq?bq.split(','):BROKERS,cons=[],p2p=!!(opt&&opt.code)&&URLQ.get('p2p')!=='0',total=list.length+(p2p?1:0);let fired=0,fails=0;
  const comp={up:0,sub(t){cons.forEach(c=>c.up&&c.q.sub(t))},unsub(t){cons.forEach(c=>c.up&&c.q.unsub(t))},pub(t,s){cons.forEach(c=>c.up&&c.q.pub(t,s))},
   kill(){comp.up=0;clearTimeout(tm);cons.forEach(c=>{c.up=0;try{c.q.kill()}catch(e){}})}};
  const t0=Date.now(),LIM=22000;
- const nm=i=>list[i].replace(/^wss?:\/\//,'').split(/[\/:]/)[0];
- const fin=ok=>{if(fired)return;fired=1;clearTimeout(tm);clearInterval(iv);if(ok){NET.mq=comp;NET.nb=list.length}else{NET.diag=cons.map((c,i)=>nm(i)+': '+(c.st&&c.st!=='conectando…'?c.st:'travou conectando ('+(LIM/1000)+' s)')).join('\n');comp.kill()}cb(ok)};
+ const fin=ok=>{if(fired)return;fired=1;clearTimeout(tm);clearInterval(iv);if(ok){NET.mq=comp;NET.nb=total}else{NET.diag=cons.map(c=>c.n+': '+(c.st&&c.st!=='conectando…'?c.st:'travou conectando ('+(LIM/1000)+' s)')).join('\n');comp.kill()}cb(ok)};
  const tm=setTimeout(()=>fin(false),LIM);
  const iv=setInterval(()=>{if(fired||ST!=='menu')return;const e=$('olS');if(e)e.textContent='Conectando ao servidor… '+Math.round((Date.now()-t0)/1000)+' s'},1000);
  netProbe();
- list.forEach(url=>{const c={up:0,q:null,st:'conectando…'};cons.push(c);
-  c.q=MQ(url,{
-   dbg(t){c.st=t},
-   open(){if(c.up)return;c.up=1;comp.up++;NET.topics.forEach(t=>c.q.sub(t));fin(true)},
-   msg:netMsg,
-   close(){if(c.up){c.up=0;comp.up--;if(comp.up<=0&&NET.mq===comp){NET.mq=null;netBrokerLost()}}
-    else{fails++;if(fails>=list.length&&!comp.up)fin(false)}}})})}
+ const H=c=>({dbg(t){c.st=t},
+  open(){if(c.up)return;c.up=1;comp.up++;NET.topics.forEach(t=>c.q.sub(t));if(!fired)NET.via=c.n;fin(true)},
+  msg:netMsg,
+  close(){if(c.up){c.up=0;comp.up--;if(comp.up<=0&&NET.mq===comp){NET.mq=null;netBrokerLost()}}
+   else{fails++;if(fails>=total&&!comp.up)fin(false)}}});
+ list.forEach(url=>{const c={up:0,q:null,st:'conectando…',n:url.replace(/^wss?:\/\//,'').split(/[\/:]/)[0]};cons.push(c);c.q=MQ(url,H(c))});
+ if(p2p){const c={up:0,q:null,st:'conectando…',n:'P2P'};cons.push(c);c.q=P2P(opt.host,opt.code,H(c))}}
 function netBrokerLost(){
  if(!(NET.on||NET.mode))return;
  if(NET.rc>=3){netLost('CONEXÃO COM O SERVIDOR PERDIDA');return}
@@ -1800,14 +1857,14 @@ function netQuick(){
  netConnect(ok=>{if(!ok){netFail(netErr());return}
   NET.mode='q';NET.seek={};NET.stable=0;NET.lastIds='';NET.t0=nowS();netSub(TQ)})}
 function netCreate(){
- netReset();olView('w');olSet('Conectando…');$('olCode').textContent='…';
+ netReset();olView('w');olSet('Conectando…');$('olCode').textContent='…';const code=genCode();
  netConnect(ok=>{if(!ok){netFail(netErr());return}
-  NET.room=genCode();NET.mode='h';NET.want='';NET.t0=nowS();netSub(TR(NET.room));
-  $('olCode').textContent=NET.room;olSet('Passe este código para o seu amigo e aguarde')})}
+  NET.room=code;NET.mode='h';NET.want='';NET.t0=nowS();netSub(TR(NET.room));
+  $('olCode').textContent=NET.room;olSet('Passe este código para o seu amigo e aguarde')},{host:1,code})}
 function netJoin(code){
  netReset();olView('w');olSet('Entrando na sala…');$('olCode').textContent=code;
  netConnect(ok=>{if(!ok){netFail(netErr());return}
-  NET.room=code;NET.mode='j';NET.t0=nowS();netSub(TR(code))})}
+  NET.room=code;NET.mode='j';NET.t0=nowS();netSub(TR(code))},{host:0,code})}
 function netLobbyRx(m){
  if(m.k==='q')NET.seek[m.f]=nowS();
  else if(m.k==='m'&&NET.mode==='q'&&m.g===NET.id){
