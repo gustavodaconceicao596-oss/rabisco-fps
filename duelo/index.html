@@ -216,7 +216,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v9.0</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v9.1</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -1752,9 +1752,13 @@ function netConnect(cb){
  const bq=URLQ.get('broker'),list=bq?bq.split(','):BROKERS,cons=[];let fired=0,fails=0;
  const comp={up:0,sub(t){cons.forEach(c=>c.up&&c.q.sub(t))},unsub(t){cons.forEach(c=>c.up&&c.q.unsub(t))},pub(t,s){cons.forEach(c=>c.up&&c.q.pub(t,s))},
   kill(){comp.up=0;clearTimeout(tm);cons.forEach(c=>{c.up=0;try{c.q.kill()}catch(e){}})}};
- const fin=ok=>{if(fired)return;fired=1;clearTimeout(tm);if(ok){NET.mq=comp;NET.nb=list.length}else{NET.diag=cons.map((c,i)=>list[i].replace(/^wss?:\/\//,'').split(/[\/:]/)[0]+': '+(c.st||'sem resposta em 12 s')).join('\n');comp.kill()}cb(ok)};
- const tm=setTimeout(()=>fin(false),12000);
- list.forEach(url=>{const c={up:0,q:null,st:''};cons.push(c);
+ const t0=Date.now(),LIM=22000;
+ const nm=i=>list[i].replace(/^wss?:\/\//,'').split(/[\/:]/)[0];
+ const fin=ok=>{if(fired)return;fired=1;clearTimeout(tm);clearInterval(iv);if(ok){NET.mq=comp;NET.nb=list.length}else{NET.diag=cons.map((c,i)=>nm(i)+': '+(c.st&&c.st!=='conectando…'?c.st:'travou conectando ('+(LIM/1000)+' s)')).join('\n');comp.kill()}cb(ok)};
+ const tm=setTimeout(()=>fin(false),LIM);
+ const iv=setInterval(()=>{if(fired||ST!=='menu')return;const e=$('olS');if(e)e.textContent='Conectando ao servidor… '+Math.round((Date.now()-t0)/1000)+' s'},1000);
+ netProbe();
+ list.forEach(url=>{const c={up:0,q:null,st:'conectando…'};cons.push(c);
   c.q=MQ(url,{
    dbg(t){c.st=t},
    open(){if(c.up)return;c.up=1;comp.up++;NET.topics.forEach(t=>c.q.sub(t));fin(true)},
@@ -1785,7 +1789,11 @@ let tstT=0;function toast(t){const e=$('tst');e.textContent=t;e.classList.remove
 function netReset(){
  if(NET.mq){try{NET.mq.kill()}catch(e){}NET.mq=null}
  NET.mode='';NET.room='';NET.want='';NET.topics=[];NET.seek={};NET.rc=0;NET.stable=0;NET.lastIds=''}
-const netErr=()=>navigator.onLine===false?'Celular sem internet. Ligue o Wi-Fi ou os dados.':'Não consegui conectar a nenhum servidor. Troque entre Wi-Fi e dados móveis e tente de novo.\n'+(NET.diag||'');
+function netProbe(){NET.web=null;try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+ fetch('https://www.gstatic.com/generate_204',{mode:'no-cors',cache:'no-store',signal:ac.signal}).then(()=>{clearTimeout(t);NET.web=true}).catch(()=>{clearTimeout(t);NET.web=false})}catch(e){NET.web=false}}
+const netErr=()=>navigator.onLine===false?'Celular sem internet. Ligue o Wi-Fi ou os dados.':
+ (NET.web===false?'Este ambiente está bloqueando a internet (acontece na visualização dentro do app). Abra o jogo pelo APK instalado ou pelo Chrome.\n'
+ :'A internet funciona, mas a conexão do jogo não abriu. Troque entre Wi-Fi e dados móveis e tente de novo.\n')+(NET.diag||'');
 function netFail(msg){netReset();olView('m');olSet(msg);olRules()}
 function netQuick(){
  netReset();olView('w');olSet('Procurando adversário…');$('olCode').textContent='…';
