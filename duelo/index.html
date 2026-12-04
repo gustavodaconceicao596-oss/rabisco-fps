@@ -5,13 +5,14 @@
 <title>Duelo Arena</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+html{--W:100vw;--H:100vh}html.lscp{--W:100vh;--H:100vw}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;font-family:"Arial Black",Impact,"Helvetica Neue",Arial,sans-serif;color:#fff}
 #gl{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
 .o{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none}
 .t{text-shadow:0 .35vmin 0 #000,0 0 1.2vmin rgba(0,0,0,.7)}
 .hide{display:none!important}
 /* HUD */
-#top{position:absolute;top:calc(1.5vmin + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;gap:2vmin;width:min(86vw,150vmin)}
+#top{position:absolute;top:calc(1.5vmin + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;gap:2vmin;width:min(calc(var(--W)*.86),150vmin)}
 .hb{flex:1;min-width:0}
 .hb .n{font-size:3vmin;letter-spacing:.1vmin;display:flex;justify-content:space-between}
 .hb .bar{height:3vmin;background:rgba(0,0,0,.55);border:.4vmin solid #000;border-radius:.8vmin;overflow:hidden;margin-top:.4vmin}
@@ -102,7 +103,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;font-family:"A
 #joy i{position:absolute;left:50%;top:50%;width:13vmin;height:13vmin;margin:-6.5vmin 0 0 -6.5vmin;border-radius:50%;background:rgba(255,255,255,.55);border:.5vmin solid #fff}
 /* telas */
 .scr{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(6,12,20,.55)}
-.pnl{background:rgba(14,22,34,.92);border:.6vmin solid #2c4766;border-radius:2.4vmin;padding:3vmin 4vmin;max-height:94vh;overflow:hidden;text-align:center;min-width:min(86vw,80vmin)}
+.pnl{background:rgba(14,22,34,.92);border:.6vmin solid #2c4766;border-radius:2.4vmin;padding:3vmin 4vmin;max-height:calc(var(--H)*.94);overflow:hidden;text-align:center;min-width:min(calc(var(--W)*.86),80vmin)}
 h1{margin:0;font-size:11vmin;line-height:.95;letter-spacing:.3vmin;color:#fff;text-shadow:0 .9vmin 0 #1b6fd1,0 1.4vmin 0 #0a2a55}
 h1 em{color:#ffd84a;font-style:normal;text-shadow:0 .9vmin 0 #c97a00,0 1.4vmin 0 #5a3300}
 h2{margin:0 0 2vmin;font-size:6vmin}
@@ -119,11 +120,13 @@ h2{margin:0 0 2vmin;font-size:6vmin}
 .cfg .v{min-width:13vmin;text-align:center;color:#ffd84a}
 .menuw{display:flex;gap:4vmin;align-items:center}
 .menuw>div{flex:1}
-#mm .pnl{padding:3vmin 4vmin;min-width:min(92vw,128vmin)}
+#mm .pnl{padding:3vmin 4vmin;min-width:min(calc(var(--W)*.92),128vmin)}
 .rec{display:flex;justify-content:space-between;font-size:3.6vmin;margin:1.2vmin 0;padding:1vmin 2vmin;background:rgba(255,255,255,.07);border-radius:1vmin}
 .rec b{color:#ffd84a}
 #rot{position:fixed;left:0;top:0;right:0;bottom:0;background:#0b1118;display:none;align-items:center;justify-content:center;text-align:center;font-size:6vw;z-index:50;pointer-events:auto}
-@media (orientation:portrait){#rot{display:flex}}
+@media (orientation:portrait){html:not(.lscp) #rot{display:flex}}
+html.lscp body{position:fixed;left:100vw;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}
+html.lscp #rot{display:none}
 .btn.pu{background:linear-gradient(#b86bff,#7a34d6);border-color:#33106a;box-shadow:0 .9vmin 0 #33106a;font-size:4.6vmin;padding:2.6vmin 1vmin}
 #olCode{font-size:14vmin;letter-spacing:1.4vmin;color:#ffd84a;text-shadow:0 .8vmin 0 #5a3300;margin:.6vmin 0;min-height:15vmin;line-height:1.05}
 #olIn{font-size:11vmin;letter-spacing:.6vmin;color:#ffd84a;margin:.4vmin 0 1.4vmin;font-family:monospace}
@@ -131,7 +134,7 @@ h2{margin:0 0 2vmin;font-size:6vmin}
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4vmin;margin-bottom:1.2vmin}
 .pad button{font:inherit;font-size:6.4vmin;padding:1.2vmin 0;color:#fff;background:#2a3f5c;border:.4vmin solid #0a1522;border-radius:1.2vmin;cursor:pointer}
 .pad button:active{background:#3b86e8}
-#tst{position:fixed;left:50%;top:6vmin;transform:translateX(-50%);padding:1.6vmin 3vmin;background:rgba(20,30,45,.95);border:.5vmin solid #ffd84a;border-radius:1.6vmin;font-size:3.6vmin;z-index:30;pointer-events:none;text-align:center;max-width:90vw}
+#tst{position:fixed;left:50%;top:6vmin;transform:translateX(-50%);padding:1.6vmin 3vmin;background:rgba(20,30,45,.95);border:.5vmin solid #ffd84a;border-radius:1.6vmin;font-size:3.6vmin;z-index:30;pointer-events:none;text-align:center;max-width:calc(var(--W)*.90)}
 #png{position:fixed;left:4px;top:18px;font:11px monospace;color:#9fe;pointer-events:none;z-index:9}
 #fps{position:fixed;left:4px;top:4px;font:11px monospace;color:#0f0;pointer-events:none;z-index:9}
 #end h2{font-size:9vmin}
@@ -178,12 +181,12 @@ h2{margin:0 0 2vmin;font-size:6vmin}
   <div class="row"><button class="btn s" id="mCfg">AJUSTES</button><button class="btn s" id="mRec">RECORDES</button></div>
  </div></div>
 </div></div>
-<div id="ol" class="scr hide"><div class="pnl" style="min-width:min(88vw,104vmin)">
+<div id="ol" class="scr hide"><div class="pnl" style="min-width:min(calc(var(--W)*.88),104vmin)">
  <h2>JOGAR ONLINE</h2>
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v8.8</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v8.9</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -202,7 +205,7 @@ h2{margin:0 0 2vmin;font-size:6vmin}
  <div class="cfg"><span>VIBRAÇÃO</span><span class="bt"><button data-c="vib" id="vVb" style="min-width:24vmin"></button></span></div>
  <div class="row"><button class="btn s" id="cFs">TELA CHEIA</button><button class="btn g s" id="cBk" style="font-size:3.4vmin;padding:1.8vmin">VOLTAR</button></div>
 </div></div>
-<div id="ar" class="scr hide"><div class="pnl" id="arl" style="min-width:min(88vw,112vmin)">
+<div id="ar" class="scr hide"><div class="pnl" id="arl" style="min-width:min(calc(var(--W)*.88),112vmin)">
  <h2>ARSENAL</h2>
  <button class="ab" id="lo0"></button><button class="ab" id="lo1"></button><button class="ab" id="lo2"></button><button class="ab" id="lo3"></button>
  <div id="arI">Toque numa categoria para trocar a arma</div>
@@ -212,13 +215,13 @@ h2{margin:0 0 2vmin;font-size:6vmin}
  <h2>RECORDES</h2><div id="recs"></div>
  <button class="btn g s" id="rBk" style="font-size:3.4vmin;padding:1.8vmin">VOLTAR</button>
 </div></div>
-<div id="ps" class="scr hide"><div class="pnl" style="min-width:min(70vw,70vmin)">
+<div id="ps" class="scr hide"><div class="pnl" style="min-width:min(calc(var(--W)*.70),70vmin)">
  <h2>PAUSADO</h2>
  <button class="btn g" id="pCont">CONTINUAR</button>
  <button class="btn s" id="pCfg">AJUSTES</button>
  <button class="btn r s" id="pQuit">SAIR DA PARTIDA</button>
 </div></div>
-<div id="end" class="scr hide"><div class="pnl" style="min-width:min(80vw,90vmin)">
+<div id="end" class="scr hide"><div class="pnl" style="min-width:min(calc(var(--W)*.80),90vmin)">
  <h2 id="eT">VITÓRIA!</h2><div class="st" id="eS"></div>
  <div class="row"><button class="btn g" id="eAg" style="font-size:4.4vmin">REVANCHE</button><button class="btn" id="eMn" style="font-size:4.4vmin">MENU</button></div>
 </div></div>
@@ -231,6 +234,11 @@ h2{margin:0 0 2vmin;font-size:6vmin}
 const D2R=Math.PI/180,PI=Math.PI,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=Math.random;
 const $=id=>document.getElementById(id);
+/* modo paisagem forçado: se a tela está em retrato (ex.: visualização do app), gira o jogo 90° */
+let ROT=false;const HASTOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+function chkRot(){const r=HASTOUCH&&window.innerHeight>window.innerWidth;if(r!==ROT){ROT=r;document.documentElement.classList.toggle('lscp',r)}}
+const VW=()=>ROT?window.innerHeight:window.innerWidth,VH=()=>ROT?window.innerWidth:window.innerHeight;
+const TPX=t=>ROT?t.clientY:t.clientX,TPY=t=>ROT?window.innerWidth-t.clientX:t.clientY;
 function angDiff(a,b){let d=(b-a)%TAU;if(d>PI)d-=TAU;else if(d<-PI)d+=TAU;return d}
 function hexc(h){return[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255]}
 function hsh(n){n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n)}
@@ -1131,7 +1139,7 @@ function emitShadows(buf,o,a,PP){const L=MAP.sun,ly=Math.max(L[1],.42),kx=L[0]/l
 function emitShadow(buf,o,a){const g=groundAt(a.x,a.z,.3)+.03;const r=QA>=1?.36:.55;let px=a.x+r,pz=a.z;for(let i=1;i<=8;i++){const an=i/8*TAU,nx=a.x+Math.cos(an)*r,nz=a.z+Math.sin(an)*r;o=tri(buf,o,a.x,g,a.z,px,g,pz,nx,g,nz,0,0,0,.3);px=nx;pz=nz}return o}
 /* ----- resize ----- */
 const QCAP=[700,1000,1300,1700];
-function resize(){const dpr=window.devicePixelRatio||1,cw=Math.max(2,window.innerWidth),ch=Math.max(2,window.innerHeight);
+function resize(){chkRot();const dpr=window.devicePixelRatio||1,cw=Math.max(2,VW()),ch=Math.max(2,VH());
  let w=Math.min(cw*dpr,QCAP[QA]*RS);const sc=w/cw;const nw=Math.max(2,Math.round(w)),nh=Math.max(2,Math.round(ch*sc));
  if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh}CW=nw;CH=nh}
 /* ----- quadro ----- */
@@ -1553,12 +1561,12 @@ function joyMove(x,y){let dx=x-jcx,dy=y-jcy;const d=Math.hypot(dx,dy),m=jr*.9;if
  let nx=dx/m,ny=dy/m;const l=Math.hypot(nx,ny);if(l<.14){nx=0;ny=0}else{const k=(l-.14)/(1-.14)/l;nx*=k;ny*=k}IN.mx=nx;IN.mz=-ny}
 function onTS(e){if(!uiPlay())return;if(e.cancelable)e.preventDefault();audioInit();TOUCH=true;
  for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY);const bt=el&&el.closest?el.closest('[data-b]'):null;
-  if(bt){const b=bt.getAttribute('data-b');btnT[t.identifier]=b;press(b,true,t.identifier);if(b==='fire')looks[t.identifier]={x:t.clientX,y:t.clientY};continue}
-  if(t.clientX<window.innerWidth*.45&&moveId<0){moveId=t.identifier;joyShow(t.clientX,t.clientY);joyMove(t.clientX,t.clientY);continue}
-  looks[t.identifier]={x:t.clientX,y:t.clientY}}}
+  if(bt){const b=bt.getAttribute('data-b');btnT[t.identifier]=b;press(b,true,t.identifier);if(b==='fire')looks[t.identifier]={x:TPX(t),y:TPY(t)};continue}
+  if(TPX(t)<VW()*.45&&moveId<0){moveId=t.identifier;joyShow(TPX(t),TPY(t));joyMove(TPX(t),TPY(t));continue}
+  looks[t.identifier]={x:TPX(t),y:TPY(t)}}}
 function onTM(e){if(!uiPlay())return;if(e.cancelable)e.preventDefault();
- for(const t of e.changedTouches){if(t.identifier===moveId){joyMove(t.clientX,t.clientY);continue}
-  const l=looks[t.identifier];if(l){const k=sensRad()*assistK;IN.dyaw-=(t.clientX-l.x)*k;IN.dpitch-=(t.clientY-l.y)*k;l.x=t.clientX;l.y=t.clientY}}}
+ for(const t of e.changedTouches){if(t.identifier===moveId){joyMove(TPX(t),TPY(t));continue}
+  const l=looks[t.identifier];if(l){const k=sensRad()*assistK;IN.dyaw-=(TPX(t)-l.x)*k;IN.dpitch-=(TPY(t)-l.y)*k;l.x=TPX(t);l.y=TPY(t)}}}
 function onTE(e){if(e.cancelable&&uiPlay())e.preventDefault();
  for(const t of e.changedTouches){const id=t.identifier;
   if(id===moveId){moveId=-1;joyReset()}
@@ -1934,7 +1942,7 @@ function hudUpdate(dt){
  const et=$('etag');let vis=false;
  if(BOT.alive&&PL.alive&&ST!=='pause'&&ST!=='mend'&&lastVP){const hx=BOT.x,hy=BOT.y+2.15,hz=BOT.z,M=lastVP;const cw=M[3]*hx+M[7]*hy+M[11]*hz+M[15];
   if(cw>.1&&los(PL.x,PL.y+EYE,PL.z,BOT.x,BOT.y+1.5,BOT.z)){const sx=(M[0]*hx+M[4]*hy+M[8]*hz+M[12])/cw,sy=(M[1]*hx+M[5]*hy+M[9]*hz+M[13])/cw;
-   if(Math.abs(sx)<1&&Math.abs(sy)<1){vis=true;et.style.left=((sx*.5+.5)*window.innerWidth)+'px';et.style.top=((.5-sy*.5)*window.innerHeight)+'px';$('etb').style.width=BOT.hp+'%'}}}
+   if(Math.abs(sx)<1&&Math.abs(sy)<1){vis=true;et.style.left=((sx*.5+.5)*VW())+'px';et.style.top=((.5-sy*.5)*VH())+'px';$('etb').style.width=BOT.hp+'%'}}}
  show('etag',vis);
  {const pf=$('pfl'),fo=Math.max(PRY.on?Math.max(0,1-PRY.t/.22)*.6:0,pryImp()*.95),fs=fo.toFixed(2);if(pf._o!==fs){pf._o=fs;pf.style.opacity=fs}const on=!!PRY.on;if($('cb1')._on!==on){$('cb1')._on=on;$('cb1').classList.toggle('on',on);$('cb2').classList.toggle('on',on)}}
  if(hdrT>0){hdrT-=dt;$('hurt').style.opacity=Math.max(0,hdrT/.35)}
