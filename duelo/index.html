@@ -2306,12 +2306,16 @@ const FINM=[null,
  {t:'ABATE EM CHAMAS',c:[1,.56,.12],d:[.55,.08,.02],m:.5,g:[1,.62,.18]},
  {t:'ABATE CONGELADO',c:[.82,.96,1],d:[.4,.7,.96],m:.95,g:[.78,.96,1]},
  {t:'ABATE CRISTAL',c:[1,.52,.84],d:[.68,.16,.5],m:.95,g:[1,.62,.92]},
- {t:'ABATE DOURADO',c:[1,.78,.2],d:[.55,.33,.04],m:.95,g:[1,.86,.36]}];
-const FIN={on:0,fo:0,arm:0,aw:0,t:0,T:5.7,lk:-9,lv:null,vo:0,sk:6,ev:0,pc:null,sh:0,ft:-9,nt:0,h0:null,dy:.38};
+ {t:'ABATE DOURADO',c:[1,.78,.2],d:[.55,.33,.04],m:.95,g:[1,.86,.36]},
+ {t:'ABATE NEON',c:[.1,.95,1],d:[.02,.4,.55],m:.95,g:[.3,1,1]}];
+const FINN=['','VERDE','NINJA','LARANJA','ÁRTICO','ROSA','OURO','NEON'];
+const FTHW={1:6,2:7,3:4,4:2};
+const finTheme=()=>(S.sk===6||S.ws===1)?6:S.sk>0?S.sk:(FTHW[S.ws]||0);
+const FIN={on:0,th:6,fo:0,arm:0,aw:0,t:0,T:5.7,lk:-9,lv:null,vo:0,sk:6,ev:0,pc:null,sh:0,ft:-9,nt:0,h0:null,dy:.38};
 const fRm=(t,a,b)=>vsm((t-a)/(b-a));
 const fCr=(a,b,c,d,u)=>.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);
 function finWant(w){
- return w===0&&S.fin&&!NET.on&&!NET.mode&&!PL.ai&&GMD()!==6&&!!FINM[S.sk]&&PL.alive&&!!FIN.lv&&T0-FIN.lk<4&&scores[0]>scores[1]&&Math.max(scores[0],scores[1])>=target}
+ return w===0&&S.fin&&!NET.on&&!NET.mode&&!PL.ai&&GMD()!==6&&finTheme()>0&&PL.alive&&!!FIN.lv&&T0-FIN.lk<4&&scores[0]>scores[1]&&Math.max(scores[0],scores[1])>=target}
 function finArm(w){if(finWant(w)){FIN.arm=.8;FIN.aw=0;STT=99;return true}FIN.arm=0;return false}
 function finStop(){FIN.on=0;FIN.arm=0;FIN.fo=0}
 /* cabeça (caixas locais; origem no pescoço) */
@@ -2361,7 +2365,7 @@ function finPose(T){
  return FIN.pc={T,W,V,HM,held,hp,mt:fRm(T,2.7,3.45)}}
 /* palco: laje escura + anel colorido */
 function finStage(buf,o){
- const M=FINM[FIN.sk]||FINM[6],c=M.c;
+ const M=FINM[FIN.th]||FINM[6],c=M.c;
  o=emitBox(buf,o,null,-9,-.6,-9,9,0,9,.075,.07,.065,.55,true);
  for(let i=0;i<24;i++){const an=i/24*TAU;o=emitBox(buf,o,aMul(aT(Math.cos(an)*2.5,0,Math.sin(an)*2.5),aRy(-an-PI/2)),-.34,0,-.05,.34,.014,.05,c[0],c[1],c[2],.9,true)}
  for(let i=0;i<16;i++){const an=i/16*TAU;o=emitBox(buf,o,aMul(aT(Math.cos(an)*1.5,0,Math.sin(an)*1.5),aRy(-an-PI/2)),-.3,0,-.03,.3,.01,.03,c[0]*.6,c[1]*.6,c[2]*.6,.9,true)}
@@ -2374,14 +2378,14 @@ function finHeadEm(buf,o,A,out,mt,T,M){
   o=emitBox(buf,o,A,q[0],q[1],q[2],q[3],q[4],q[5],Math.min(1,c[0]),Math.min(1,c[1]),Math.min(1,c[2]),m,false)}
  return o}
 function finScene(buf,o,T){
- const M=FINM[FIN.sk]||FINM[6],P=finPose(T);
+ const M=FINM[FIN.th]||FINM[6],P=finPose(T);
  o=finStage(buf,o);
  for(const q of P.W.P)o=emitBox(buf,o,q.A,q.x0,q.y0,q.z0,q.x1,q.y1,q.z1,q.c[0],q.c[1],q.c[2],q.m,false);
  for(const q of P.V.P)o=emitBox(buf,o,q.A,q.x0,q.y0,q.z0,q.x1,q.y1,q.z1,q.c[0],q.c[1],q.c[2],q.m,false);
  return finHeadEm(buf,o,P.HM,OUTF[FIN.vo%OUTF.length],P.mt,T,M)}
 /* translúcidos: feixe de luz e aura da cabeça */
 function finTrans(buf,g,B){
- const M=FINM[FIN.sk]||FINM[6],T=FIN.t,P=finPose(T),c=M.c,N=14,R0=.5,R1=2.1,yt=6.5,cx=-.15,cz=.3;
+ const M=FINM[FIN.th]||FINM[6],T=FIN.t,P=finPose(T),c=M.c,N=14,R0=.5,R1=2.1,yt=6.5,cx=-.15,cz=.3;
  for(let i=0;i<N;i++){const a0=i/N*TAU,a1=(i+1)/N*TAU,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
   g=quadT(buf,g,[cx+c0*R0,yt,cz+s0*R0],[cx+c1*R0,yt,cz+s1*R0],[cx+c1*R1,.02,cz+s1*R1],[cx+c0*R1,.02,cz+s0*R1],c[0],c[1],c[2],.06)}
  if(P.mt>0){const k=.5+.2*P.mt+.05*Math.sin(T*8);
@@ -2409,7 +2413,7 @@ function finCam(dt){
 /* partículas */
 function finBurst(x,y,z,n,sp,col){for(let i=0;i<n;i++){if(FXP.length>150)return;const an=rnd()*TAU,el=(rnd()-.3)*2,ce=Math.cos(el),v=(.4+rnd())*sp;
  FXP.push({x,y,z,vx:Math.cos(an)*ce*v,vy:Math.sin(el)*v+.6,vz:Math.sin(an)*ce*v,life:.7+rnd()*.7,max:1.4,s:.05+rnd()*.05,hit:0,col,al:.95,gk:.5})}}
-function finFlash(hp){const M=FINM[FIN.sk]||FINM[6];
+function finFlash(hp){const M=FINM[FIN.th]||FINM[6];
  FXF.push({x:hp[0],y:hp[1],z:hp[2],life:.16,s:3.2,r:rnd()*TAU});
  fxRing(hp[0],0,hp[2],M.g,3.2,.7);fxRing(0,0,0,M.g,4.4,.95);
  finBurst(hp[0],hp[1],hp[2],46,3.4,M.g);
@@ -2423,14 +2427,14 @@ function finDom(T){
  if(FIN._g!==r(fl)){FIN._g=r(fl);$('finG').style.opacity=FIN._g}
  if(FIN._b!==r(bk)){FIN._b=r(bk);const s='scaleY('+FIN._b+')';$('fbT').style.transform=s;$('fbB').style.transform=s}}
 function finStart(){
- FIN.arm=0;FIN.on=1;FIN.fo=0;FIN.t=0;FIN.ev=0;FIN.pc=null;FIN.sh=0;FIN.ft=-9;FIN.nt=0;FIN.sk=S.sk;FIN._f=FIN._g=FIN._b=-1;
+ FIN.arm=0;FIN.on=1;FIN.fo=0;FIN.t=0;FIN.ev=0;FIN.pc=null;FIN.sh=0;FIN.ft=-9;FIN.nt=0;FIN.sk=S.sk;FIN.th=finTheme()||6;FIN._f=FIN._g=FIN._b=-1;
  FIN.vo=((FIN.lv&&FIN.lv.outfit)||0)%OUTF.length;
  FIN.h0=null;FIN.h0=finBody(finWp(1.5)).hand;
  {const V=finBody({x:FIN.h0[0],y:0,z:FIN.h0[2],yaw:0,out:OUTF[FIN.vo],kn:1,lean:0,hd:0,hx:0,rt:.05,rp:.14,lt:.05,lp:-.14});FIN.dy=FIN.h0[1]-V.HA[7]}
  bannerHide();fxClear();inputReset();
- const M=FINM[FIN.sk]||FINM[6],e=$('fin'),rg=c=>'rgb('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+')';
+ const M=FINM[FIN.th]||FINM[6],e=$('fin'),rg=c=>'rgb('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+')';
  e.style.setProperty('--fc',rg(M.c));e.style.setProperty('--fd',rg(M.d));e.style.setProperty('--fg',rg(M.g));e.classList.remove('fo');
- $('finT').textContent=M.t;$('finT').className='';$('finS').textContent='SKIN '+SKN[FIN.sk].n;
+ $('finT').textContent=M.t;$('finT').className='';$('finS').textContent='SKIN '+FINN[FIN.th];
  setUI();finDom(0);sfx('click')}
 function finEnd(){
  FIN.on=0;FIN.arm=0;STT=0;FIN.fo=1;
@@ -2446,7 +2450,7 @@ function finUpdate(rd){
   FIN.arm-=rd;if(FIN.arm<=0)finStart();return}
  if(!FIN.on)return;
  if(ST!=='rend'){FIN.on=0;return}
- const T=FIN.t+=(FIN.fz?0:rd),M=FINM[FIN.sk]||FINM[6],P=finPose(T),hp=P.hp;
+ const T=FIN.t+=(FIN.fz?0:rd),M=FINM[FIN.th]||FINM[6],P=finPose(T),hp=P.hp;
  if(!(FIN.ev&1)&&T>=1.25){FIN.ev|=1;sfx('click')}
  if(!(FIN.ev&2)&&T>=1.5){FIN.ev|=2;sfx('break',1,0);finBurst(hp[0],hp[1],hp[2],14,1.6,[1,1,1]);FIN.sh=1}
  if(!(FIN.ev&4)&&T>=2.7){FIN.ev|=4;sfx('heal')}
