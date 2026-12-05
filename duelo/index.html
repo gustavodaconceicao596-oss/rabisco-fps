@@ -268,7 +268,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v10.0</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v10.1</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -690,7 +690,7 @@ function lightAt(x,y,z,nx,ny,nz,fast){
 const WP=[
  {id:'ar',n:'AK-U',dmg:15,hs:2,rate:.1,auto:1,mag:30,rel:1.9,sp:1,spM:1.5,spA:2.5,adsK:.35,bloom:.2,bmax:3,kick:.8,spd:1,zoom:.8,ideal:13,rng:70,sfx:'ar',tr:.5},
  {id:'smg',n:'SUBMETRALHADORA',dmg:12,hs:1.8,rate:.075,auto:1,mag:36,rel:1.6,sp:1.0,spM:1.4,spA:2.2,adsK:.45,bloom:.16,bmax:2.4,kick:.5,spd:1.08,zoom:.85,ideal:5.5,rng:45,sfx:'smg',tr:.35},
- {id:'sg',n:'ESCOPETA',dmg:10,hs:1.5,rate:.85,auto:0,mag:6,rel:2.2,sp:4.4,spM:1.2,spA:2,adsK:.75,bloom:0,bmax:0,kick:3.4,pel:9,fall:1,spd:.98,zoom:.9,ideal:4.5,rng:22,sfx:'sg',tr:.4},
+ {id:'sg',n:'ESCOPETA',dmg:9,hs:1.4,rate:.95,auto:0,mag:6,rel:2.4,sp:5,spM:1.2,spA:2,adsK:.75,bloom:0,bmax:0,kick:3.4,pel:9,fall:1,spd:.98,zoom:.9,ideal:4.5,rng:19,sfx:'sg',tr:.4},
  {id:'sn',n:'SNIPER',dmg:80,hs:2,rate:1.5,auto:0,mag:5,rel:2.4,sp:6,spM:3,spA:5,adsK:0,bloom:0,bmax:0,kick:3,spd:.92,zoom:.22,scope:1,ideal:26,rng:150,sfx:'sn',tr:.8},
  {id:'rv',n:'REVÓLVER',dmg:36,hs:2.2,rate:.6,auto:0,mag:6,rel:2.1,sp:1.25,spM:1.5,spA:2,adsK:.4,bloom:0,bmax:0,kick:2,spd:1,zoom:.8,ideal:14,rng:80,sfx:'rv',tr:.6},
  {id:'kn',n:'FACA',melee:1,dmg:34,hs:1,rate:.36,auto:1,mag:0,spd:1.36,ideal:1.2,rng:2.7,back:2.5,sfx:'kn'},
@@ -700,7 +700,7 @@ const WP=[
  {id:'md',n:'MEDKIT',util:1,dmg:0,hs:1,rate:.5,auto:0,mag:1,rel:0,sp:1,spM:0,spA:0,adsK:1,bloom:0,bmax:0,kick:0,spd:.85,zoom:1,ideal:10,rng:20,sfx:'heal'}
 ];
 WP[0].sn_='AK-U';WP[1].n='THOMPSON';WP[1].sn_='TOMMY';WP[2].sn_='ESCOP.';WP[3].sn_='SNIPER';WP[4].sn_='REVÓL.';WP[5].sn_='FACA';WP[6].sn_='DEAGLE';WP[7].sn_='KATANA';WP[8].sn_='GRANADA';WP[9].sn_='MEDKIT';
-WP[0].ds='Fuzil compacto: rajada estável em qualquer distância';WP[1].ds='Tambor de 36 balas, cadência altíssima, forte de perto';WP[2].ds='Devastadora a curta distância';WP[3].ds='Um tiro forte, precisa de mira';WP[4].ds='Poucos tiros, muito dano';WP[5].ds='Rápida; pelas costas dá dano dobrado';WP[6].ds='Pesada: dano alto, 9 tiros';WP[7].ds='Golpe forte • PARRY: bata na hora do tiro e a bala volta';WP[8].ds='Explode em 1,7 s • dano em área';WP[9].ds='Recupera 55 de vida em 1,6 s';
+WP[0].ds='Fuzil compacto: rajada estável em qualquer distância';WP[1].ds='Tambor de 36 balas, cadência altíssima, forte de perto';WP[2].ds='Forte só bem de perto: o dano cai rápido com a distância';WP[3].ds='Um tiro forte, precisa de mira';WP[4].ds='Poucos tiros, muito dano';WP[5].ds='Rápida; pelas costas dá dano dobrado';WP[6].ds='Pesada: dano alto, 9 tiros';WP[7].ds='Golpe forte • PARRY: bata na hora do tiro e a bala volta';WP[8].ds='Explode em 1,7 s • dano em área';WP[9].ds='Recupera 55 de vida em 1,6 s';
 const CATS=[[0,2,3],[6,1,4],[5,7],[8,9]],CATN=['PRIMÁRIA','SECUNDÁRIA','CORPO A CORPO','UTILITÁRIO'];
 const NOLD=6,GV=16,GU=1.6,GG=18,GFUSE=1.7,GR=4.6,MEDT=1.6,MEDHP=55;
 WP[0].cue=WP[1].cue=[[.3,'magout'],[.62,'magin'],[.8,'bolt']];
@@ -752,7 +752,7 @@ function shoot(a){
   let tt=t,hit=false,d=0,hd=false;
   if(ACT.length>2){let bd=1e9;for(const c of ACT){if(!c.alive||c.team===a.team)continue;if(rayActor(ex,ey,ez,dx,dy,dz,c,tw)&&AH.t<bd){bd=AH.t;tt=c;hit=true;d=AH.t;hd=AH.head}}}
   else if(t&&t.alive&&rayActor(ex,ey,ez,dx,dy,dz,t,tw)){hit=true;d=AH.t;hd=AH.head}
-  if(hit){const t=tt;let dm=w.dmg*(hd?w.hs:1);if(w.fall)dm*=clamp(1.25-d/18,.12,1);
+  if(hit){const t=tt;let dm=w.dmg*(hd?w.hs:1);if(w.fall)dm*=clamp(1.3-d/13,.08,1);
    if(!t.net&&tryParry(t,a,dm,hd)){if(p<3)tr(PRY.px,PRY.py,PRY.pz,1)}
    else if(hd&&a===PL&&p===0&&hscCan(t,dm)){hscStart(a,t,dm,mx,my,mz,ex+dx*d,ey+dy*d,ez+dz*d)}
    else{hurtActor(t,dm,hd,a);if(hd&&a===PL&&NET.on)hscPulse();
@@ -2593,7 +2593,7 @@ function mantle(a,tvx,tvz){
   fxDust(px,a.y+.3,pz,4,1.2);if(a.human){sfx('mantle',.9,0);vib(8)}}}
 /* ----- empurrão ao ser atingido e explosão empurrando corpos e granadas ----- */
 function knock(t,dmg,src){const w=src&&src.w;if(!w||w.melee||w.util||w.id==='gr'||src.x===undefined)return;
- const dx=t.x-src.x,dz=t.z-src.z,l=Math.hypot(dx,dz)||1,id=w.id,k=Math.min(2.6,dmg*(id==='sg'?.05:id==='sn'?.035:id==='rv'?.03:.016));
+ const dx=t.x-src.x,dz=t.z-src.z,l=Math.hypot(dx,dz)||1,id=w.id,k=Math.min(2.6,dmg*(id==='sg'?.025:id==='sn'?.035:id==='rv'?.03:.016));
  t.vx+=dx/l*k;t.vz+=dz/l*k}
 const wImp=src=>{const i=src&&src.w&&src.w.id;return i==='sg'?1.8:i==='sn'?1.5:i==='rv'?1.25:i==='gr'?2.1:(i==='ka'||i==='kn')?.8:1};
 function blastPush(g){const R2=GR*1.5;
