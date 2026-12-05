@@ -209,6 +209,7 @@ html.lscp #rot{display:none}
 #finV{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 40%,rgba(0,0,0,.62) 100%)}
 #finG{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,#fff 0,var(--fg,#fc4) 38%,rgba(0,0,0,0) 78%)}
 #finF{position:absolute;inset:0;background:#000;opacity:1}
+#skFl{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 45%,var(--sk,#fff) 130%);mix-blend-mode:screen}#skFl.on{animation:skfl .5s ease-out}@keyframes skfl{0%{opacity:.85}100%{opacity:0}}
 #finBl{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0}#finBl.on{opacity:1;transition:opacity .12s}#finBl.off{opacity:0;transition:opacity 2.6s}#finBl i{position:absolute;display:block;border-radius:48% 52% 55% 45%;background:radial-gradient(circle at 42% 38%,rgba(170,8,14,.97),rgba(112,2,8,.94) 60%,rgba(70,0,4,0) 100%);transform-origin:50% 0;transition:transform 4s cubic-bezier(.25,.02,.4,1)}
 .fbar{position:absolute;left:0;right:0;height:11vh;background:#000;transform:scaleY(0)}#fbT{top:0;transform-origin:top}#fbB{bottom:0;transform-origin:bottom}
 #finT{position:absolute;left:0;right:0;top:15%;text-align:center;font-size:11vmin;font-weight:900;letter-spacing:.8vmin;opacity:0;color:transparent;background:linear-gradient(180deg,#fff 0,var(--fc,#fc4) 48%,var(--fd,#a60) 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 2.4vmin var(--fg,#fc4)) drop-shadow(0 .7vmin 0 rgba(0,0,0,.7))}
@@ -238,6 +239,7 @@ html.lscp #rot{display:none}
  <div id="admB" class="hide"></div>
  <div id="bnr" class="hide"><div class="b1" id="b1"></div><div class="b2" id="b2"></div></div>
 </div>
+<div id="skFl"></div>
 <div id="fin" class="o hide"><div id="finV"></div><div id="finG"></div><div id="finBl"></div><div class="fbar" id="fbT"></div><div class="fbar" id="fbB"></div><div id="finT"></div><div id="finS"></div><div id="finK">TOQUE PARA PULAR</div><div id="finF"></div></div>
 <div id="edb" class="hide"><div class="edt">ARRASTE OS BOTÕES • TOQUE PARA SELECIONAR</div><div class="edr"><button data-e="m">−</button><button data-e="p">+</button><button data-e="r">RESTAURAR</button><button data-e="ok" class="g">CONCLUÍDO</button></div></div>
 <div id="ctl" class="o hide">
@@ -270,7 +272,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.1</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.2</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -902,7 +904,7 @@ function shoot(a){
  a.stat.sh++;a.ammo--;
  const B=camBasis(a.yaw,a.pitch),ex=a.x,ey=a.y+EYE,ez=a.z,spr=(a===PL&&ADML>0&&admOn())?0:curSpread(a),t=a.opp;
  const mx=ex+B.f[0]*.9+B.r[0]*.24-B.u[0]*.2,my=ey+B.f[1]*.9+B.r[1]*.24-B.u[1]*.2,mz=ez+B.f[2]*.9+B.r[2]*.24-B.u[2]*.2;
- const np=w.pel||1,ne=NET.on&&a===PL?[]:null;
+ const np=w.pel||1,ne=NET.on&&a===PL?[]:null,SK=a===PL?skFx():null;
  const tr=(x,y,z,k)=>{fxTracer(mx,my,mz,x,y,z,w.tr,a===PL);if(ne)ne.push([x,y,z,k])};
  for(let p=0;p<np;p++){
   const ang=Math.sqrt(rnd())*spr*D2R,ph=rnd()*TAU,sx=Math.tan(ang)*Math.cos(ph),sy=Math.tan(ang)*Math.sin(ph);
@@ -915,11 +917,11 @@ function shoot(a){
    if(!t.net&&tryParry(t,a,dm,hd)){if(p<3)tr(PRY.px,PRY.py,PRY.pz,1)}
    else if(hd&&a===PL&&p===0&&hscCan(t,dm)){hscStart(a,t,dm,mx,my,mz,ex+dx*d,ey+dy*d,ez+dz*d)}
    else{hurtActor(t,dm,hd,a);if(hd&&a===PL&&NET.on)hscPulse();
-   if(p<3)tr(ex+dx*d,ey+dy*d,ez+dz*d,1);fxSpark(ex+dx*d,ey+dy*d,ez+dz*d,-dx,0,-dz,t.human?2:1)}}
+   if(p<3)tr(ex+dx*d,ey+dy*d,ez+dz*d,1);fxSpark(ex+dx*d,ey+dy*d,ez+dz*d,-dx,0,-dz,t.human?2:1);if(SK&&p<3)skImpact(SK,ex+dx*d,ey+dy*d,ez+dz*d,-dx,0,-dz,1,p===0)}}
   else{const d=Math.min(tw,w.rng);if(p<3)tr(ex+dx*d,ey+dy*d,ez+dz*d,0);
    if(rb&&rb.ent&&tw<w.rng)entHit(rb.ent,w.dmg,a);
-   if(tw<w.rng)fxSpark(ex+dx*tw,ey+dy*tw,ez+dz*tw,nx,ny,nz,0)}}
- a.flash=w.sil?0:.05;a.smk=1;a.insp=0;a.fireT=0;if(w.pcue)a.pc=1;else if(w.id!=='rv')ejectCasing(a,0);if(!w.sil)fxFlash(a,mx,my,mz);
+   if(tw<w.rng){fxSpark(ex+dx*tw,ey+dy*tw,ez+dz*tw,nx,ny,nz,0);if(SK&&p<3)skImpact(SK,ex+dx*tw,ey+dy*tw,ez+dz*tw,nx,ny,nz,0,p===0)}}}
+ a.flash=w.sil?0:.05;a.smk=1;a.insp=0;a.fireT=0;if(w.pcue)a.pc=1;else if(w.id!=='rv')ejectCasing(a,0);if(!w.sil)fxFlash(a,mx,my,mz);if(SK&&!w.sil)skMuzzle(SK,mx,my,mz,B);
  sfx_(a,w.sfx,w.sil?.7:1);
  if(a.human){const k=w.kick*D2R*(.75+rnd()*.5);a.pitch+=k;a.recoil+=k;a.yaw+=(rnd()-.5)*w.kick*.4*D2R;vib(w.id==='sg'||w.id==='sn'?18:7)}
  a.bloom=Math.min(w.bmax||0,a.bloom+(w.bloom||0));
@@ -1495,7 +1497,8 @@ function fxTracer(x0,y0,z0,x1,y1,z1,w,own){
  if(!own&&typeof PL!=='undefined'&&PL&&Math.hypot(x1-PL.x,y1-(PL.y+1.3),z1-PL.z)<2.4){/* tiro do inimigo na minha direção: risco passa ao lado da câmera para dar pra ver */
   const sg=Math.random()<.5?-1:1,off=.5+Math.random()*.5,hz=Math.hypot(ux,uz)||1,sx=-uz/hz*sg*off,sz=ux/hz*sg*off;x1+=sx+ux*5;z1+=sz+uz*5;y1+=-.15+Math.random()*.5+uy*5;dx=x1-x0;dy=y1-y0;dz=z1-z0;len=Math.hypot(dx,dy,dz)||1}
  const spd=190,trail=Math.min(11,len*.8+.8),life=(len+trail)/spd+.03;
- if(FXT.length>60)FXT.shift();FXT.push({x0,y0,z0,x1,y1,z1,ux:dx/len,uy:dy/len,uz:dz/len,len,sp:spd,tl:trail,life,max:life,w:.03+.022*(w||.4)})}
+ const sk=own?skFx():null;
+ if(FXT.length>60)FXT.shift();FXT.push({x0,y0,z0,x1,y1,z1,ux:dx/len,uy:dy/len,uz:dz/len,len,sp:spd,tl:trail,life,max:life,w:(.03+.022*(w||.4))*(sk?1.45:1),c:sk?sk.c:null,h:sk?sk.h:null})}
 function fxHole(x,y,z,nx,ny,nz){if(QA<1)return;const l=Math.hypot(nx,ny,nz);if(l<.5)return;nx/=l;ny/=l;nz/=l;if(FXH.length>=48)FXH.shift();FXH.push({x:x+nx*.012,y:y+ny*.012,z:z+nz*.012,nx,ny,nz,life:16,r:rnd()*TAU,s:.032+rnd()*.018})}
 function fxSpark(x,y,z,nx,ny,nz,hit){if(!hit)fxHole(x,y,z,nx,ny,nz);if(FXS.length>150||hit===2)return;const n=hit?6:4;for(let i=0;i<n;i++){const sp=2+rnd()*4;FXS.push({x,y,z,vx:(nx*1.5+(rnd()-.5)*2)*sp*.5,vy:(ny*1.5+rnd()*1.2)*sp*.5,vz:(nz*1.5+(rnd()-.5)*2)*sp*.5,life:.26+rnd()*.16,hit,s:.018+rnd()*.022})}
  if(!hit){if(FXK.length>70)FXK.shift();FXK.push({x:x+nx*.012,y:y+ny*.012,z:z+nz*.012,nx,ny,nz,life:9,s:.04+rnd()*.035});if(FXP.length<60)FXP.push({x:x+nx*.1,y:y+ny*.1,z:z+nz*.1,vx:nx*.5+(rnd()-.5)*.4,vy:ny*.5+.3,vz:nz*.5+(rnd()-.5)*.4,life:.4,max:.4,s:.055,hit:0})}
@@ -1530,7 +1533,7 @@ function fxBoom(x,y,z){
  sfxPos('boom',x,z,1.25)}
 function fxFlash(a,x,y,z){if(!a.human)FXF.push({x,y,z,life:.05,s:.3,r:rnd()*TAU})}
 function fxCasing(x,y,z,vx,vy,vz,big){if(FXC.length>30)FXC.shift();FXC.push({x,y,z,vx,vy,vz,rx:rnd()*6,ry:rnd()*6,wx:(rnd()-.5)*30,wy:(rnd()-.5)*30,life:3,big:big||0,snd:0})}
-function fxUpdate(dt){fxBloodUpdate(dt);ragUpdate(dt);for(let i=FXT.length-1;i>=0;i--){FXT[i].life-=dt;if(FXT[i].life<=0)FXT.splice(i,1)}
+function fxUpdate(dt){skTick(dt);fxBloodUpdate(dt);ragUpdate(dt);for(let i=FXT.length-1;i>=0;i--){FXT[i].life-=dt;if(FXT[i].life<=0)FXT.splice(i,1)}
  for(let i=FXH.length-1;i>=0;i--){FXH[i].life-=dt;if(FXH[i].life<=0)FXH.splice(i,1)}
  for(let i=FXS.length-1;i>=0;i--){const s=FXS[i];s.life-=dt;if(s.life<=0){FXS.splice(i,1);continue}s.vy-=14*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;if(s.y<0){s.y=0;s.vy=-s.vy*.3;s.vx*=.6;s.vz*=.6}}
  for(let i=FXF.length-1;i>=0;i--){FXF[i].life-=dt;if(FXF[i].life<=0)FXF.splice(i,1)}
@@ -1670,16 +1673,18 @@ function render(cam,t){
     const p0x=f.x0+f.ux*a0,p0y=f.y0+f.uy*a0,p0z=f.z0+f.uz*a0,p1x=f.x0+f.ux*a1,p1y=f.y0+f.uy*a1,p1z=f.z0+f.uz*a1;
     const mx=(p0x+p1x)/2-cam.x,my=(p0y+p1y)/2-cam.y,mz=(p0z+p1z)/2-cam.z,ddx=p1x-p0x,ddy=p1y-p0y,ddz=p1z-p0z;
     let sx=ddy*mz-ddz*my,sy=ddz*mx-ddx*mz,sz=ddx*my-ddy*mx;const l=Math.hypot(sx,sy,sz)||1;const w=f.w*(1+Math.hypot(mx,my,mz)*.035)*(1-.35*sg[1])/l;sx*=w;sy*=w;sz*=w;
-    g=quadT(GB,g,[p0x-sx,p0y-sy,p0z-sz],[p0x+sx,p0y+sy,p0z+sz],[p1x+sx,p1y+sy,p1z+sz],[p1x-sx,p1y-sy,p1z-sz],1,1,1,sg[2])}continue}
+    if(f.c){const cc=sg[0]<.3?f.h:f.c;g=quadT(GB,g,[p0x-sx*2.6,p0y-sy*2.6,p0z-sz*2.6],[p0x+sx*2.6,p0y+sy*2.6,p0z+sz*2.6],[p1x+sx*2.6,p1y+sy*2.6,p1z+sz*2.6],[p1x-sx*2.6,p1y-sy*2.6,p1z-sz*2.6],f.c[0],f.c[1],f.c[2],sg[2]*.3);
+     g=quadT(GB,g,[p0x-sx,p0y-sy,p0z-sz],[p0x+sx,p0y+sy,p0z+sz],[p1x+sx,p1y+sy,p1z+sz],[p1x-sx,p1y-sy,p1z-sz],cc[0],cc[1],cc[2],Math.min(1,sg[2]*1.15))}
+    else g=quadT(GB,g,[p0x-sx,p0y-sy,p0z-sz],[p0x+sx,p0y+sy,p0z+sz],[p1x+sx,p1y+sy,p1z+sz],[p1x-sx,p1y-sy,p1z-sz],1,1,1,sg[2])}continue}
   const mx=(f.x0+f.x1)/2-cam.x,my=(f.y0+f.y1)/2-cam.y,mz=(f.z0+f.z1)/2-cam.z;const dx=f.x1-f.x0,dy=f.y1-f.y0,dz=f.z1-f.z0;
   let sx=dy*mz-dz*my,sy=dz*mx-dx*mz,sz=dx*my-dy*mx;const l=Math.hypot(sx,sy,sz)||1;const w=f.w*(1+Math.hypot(mx,my,mz)*.03)/l;sx*=w;sy*=w;sz*=w;const a=clamp(f.life/f.max,0,1);
-  g=quadT(GB,g,[f.x0-sx,f.y0-sy,f.z0-sz],[f.x0+sx,f.y0+sy,f.z0+sz],[f.x1+sx,f.y1+sy,f.z1+sz],[f.x1-sx,f.y1-sy,f.z1-sz],1,.93,.62,.85*a)}
+  const fc=f.c||[1,.93,.62];g=quadT(GB,g,[f.x0-sx,f.y0-sy,f.z0-sz],[f.x0+sx,f.y0+sy,f.z0+sz],[f.x1+sx,f.y1+sy,f.z1+sz],[f.x1-sx,f.y1-sy,f.z1-sz],fc[0],fc[1],fc[2],.85*a)}
  for(const h of FXH){const hx=Math.abs(h.ny)>.9;const u0=hx?[1,0,0]:[0,1,0];
   let ax=h.ny*u0[2]-h.nz*u0[1],ay=h.nz*u0[0]-h.nx*u0[2],az=h.nx*u0[1]-h.ny*u0[0];const al=Math.hypot(ax,ay,az)||1;ax/=al;ay/=al;az/=al;
   const bx=h.ny*az-h.nz*ay,by=h.nz*ax-h.nx*az,bz=h.nx*ay-h.ny*ax,k=h.s,c=Math.cos(h.r)*k,sn=Math.sin(h.r)*k;
   const ex=ax*c+bx*sn,ey=ay*c+by*sn,ez=az*c+bz*sn,fx=-ax*sn+bx*c,fy=-ay*sn+by*c,fz=-az*sn+bz*c,al2=clamp(h.life/3,0,1)*.85;
   g=quadT(GB,g,[h.x-ex-fx,h.y-ey-fy,h.z-ez-fz],[h.x+ex-fx,h.y+ey-fy,h.z+ez-fz],[h.x+ex+fx,h.y+ey+fy,h.z+ez+fz],[h.x-ex+fx,h.y-ey+fy,h.z-ez+fz],.04,.04,.045,al2)}
- for(const s of FXS){const k=s.s,a=clamp(s.life*3,0,1);const c=s.hit?[1,.3,.2]:[1,.9,.5];
+ for(const s of FXS){const k=s.s,a=clamp(s.life*3,0,1);const c=s.c||(s.hit?[1,.3,.2]:[1,.9,.5]);
   g=quadT(GB,g,[s.x-rr[0]*k-uu[0]*k,s.y-rr[1]*k-uu[1]*k,s.z-rr[2]*k-uu[2]*k],[s.x+rr[0]*k-uu[0]*k,s.y+rr[1]*k-uu[1]*k,s.z+rr[2]*k-uu[2]*k],[s.x+rr[0]*k+uu[0]*k,s.y+rr[1]*k+uu[1]*k,s.z+rr[2]*k+uu[2]*k],[s.x-rr[0]*k+uu[0]*k,s.y-rr[1]*k+uu[1]*k,s.z-rr[2]*k+uu[2]*k],c[0],c[1],c[2],a)}
  for(const s of FXB){const k=s.s,a=clamp(s.life*2.2,0,1),c=s.c?[.66,.04,.06]:[.44,.02,.04];
   g=quadT(GB,g,[s.x-rr[0]*k-uu[0]*k,s.y-rr[1]*k-uu[1]*k,s.z-rr[2]*k-uu[2]*k],[s.x+rr[0]*k-uu[0]*k,s.y+rr[1]*k-uu[1]*k,s.z+rr[2]*k-uu[2]*k],[s.x+rr[0]*k+uu[0]*k,s.y+rr[1]*k+uu[1]*k,s.z+rr[2]*k+uu[2]*k],[s.x-rr[0]*k+uu[0]*k,s.y-rr[1]*k+uu[1]*k,s.z-rr[2]*k+uu[2]*k],c[0],c[1],c[2],a)}
@@ -1694,17 +1699,19 @@ function render(cam,t){
  if(g>0){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);
   gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,g));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,g/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}
  /* clarões do cano (aditivo) */
- {let q=0;for(const f of FXF){q=flashStar(GB,q,[f.x,f.y,f.z],f.s,f.r,B,.9)}q=pryStars(GB,q,B);
+ {let q=0;for(const f of FXF){q=flashStar(GB,q,[f.x,f.y,f.z],f.s,f.r,B,.9,f.c)}q=pryStars(GB,q,B);
   if(q>0){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}}
  /* arma em primeira pessoa */
+ SKMZ=null;
  if(cam.own&&cam.own.alive&&!cam.nv){
   gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1f(UL.uMode,1);gl.uniform2f(UL.uFog,1e5,2e5);
   let k=SHADEK.get(cam.own);if(!k||k.t<T0-.25){k={t:T0,v:.7+.3*sunVis(cam.own.x,cam.own.y+1.2,cam.own.z,0)};SHADEK.set(cam.own,k)}
   const r=emitViewmodel(FB,0,cam.own,B,cam.x,cam.y,cam.z,t,k.v);
-  gl.uniform1f(UL.uGlow,cam.own.flash>0?.08:(PRY.on&&PRY.par===cam.own&&PRY.t<.16?.22*(1-PRY.t/.16):0));
+  SKMZ=r.mz&&cam.own===PL?{p:r.mz.slice(),f:B.f,r:B.r,u:B.u}:null;
+  gl.uniform1f(UL.uGlow,(cam.own.flash>0?.08:(PRY.on&&PRY.par===cam.own&&PRY.t<.16?.22*(1-PRY.t/.16):0))+(cam.own===PL?skGlow(t):0));
   if(r.o>0){gl.bindBuffer(gl.ARRAY_BUFFER,vbE);gl.bufferSubData(gl.ARRAY_BUFFER,0,FB.subarray(0,r.o));attr(vbE);gl.drawElements(gl.TRIANGLES,r.o/STR/4*6,gl.UNSIGNED_SHORT,0)}
   gl.uniform1f(UL.uGlow,0);
-  if(r.mz&&cam.own.flash>0){const q=flashStar(GB,0,r.mz,.19+rnd()*.05,rnd()*TAU,B,.85);
+  if(r.mz&&cam.own.flash>0){const sk=cam.own===PL?skFx():null,q=flashStar(GB,0,r.mz,(.19+rnd()*.05)*(sk?1.3:1),rnd()*TAU,B,.85,sk?sk.c:null);
    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);
    gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}}
  if(PP)postDraw();
@@ -1715,12 +1722,12 @@ function puffT(buf,o,x,y,z,k,rr,uu,r,g,b,a){let px=x+rr[0]*k,py=y+rr[1]*k,pz=z+r
   o=vtx(buf,o,x,y,z,r,g,b,a);o=vtx(buf,o,px,py,pz,r,g,b,a*.12);o=vtx(buf,o,nx,ny,nz,r,g,b,a*.12);px=nx;py=ny;pz=nz}
  return o}
 /* estrela de clarão: núcleo + 4 pontas */
-function flashStar(buf,o,m,s,rot,B,al){const rr=B.r,uu=B.u;
+function flashStar(buf,o,m,s,rot,B,al,tc){const rr=B.r,uu=B.u;const t1=tc?tc:[1,.78,.35],t2=tc?[tc[0]+(1-tc[0])*.3,tc[1]+(1-tc[1])*.3,tc[2]+(1-tc[2])*.3]:[1,.9,.55],t3=tc?[tc[0]+(1-tc[0])*.7,tc[1]+(1-tc[1])*.7,tc[2]+(1-tc[2])*.7]:[1,.97,.8];
  const spike=(ang,len,wid,r,g,b,a)=>{const c=Math.cos(rot+ang),sn=Math.sin(rot+ang);const dx=(rr[0]*c+uu[0]*sn),dy=(rr[1]*c+uu[1]*sn),dz=(rr[2]*c+uu[2]*sn),px=-(rr[0]*sn-uu[0]*c),py=-(rr[1]*sn-uu[1]*c),pz=-(rr[2]*sn-uu[2]*c);
   const L=len*s*.5,Wd=wid*s*.5;return tri(buf,tri(buf,o,m[0]+px*Wd,m[1]+py*Wd,m[2]+pz*Wd,m[0]-px*Wd,m[1]-py*Wd,m[2]-pz*Wd,m[0]+dx*L,m[1]+dy*L,m[2]+dz*L,r,g,b,a),m[0],m[1],m[2],m[0],m[1],m[2],m[0],m[1],m[2],r,g,b,0)};
- for(let k=0;k<4;k++)o=spike(k*PI/2,1.15,.34,1,.78,.35,al*.85);
- for(let k=0;k<4;k++)o=spike(k*PI/2+PI/4,.7,.26,1,.9,.55,al*.6);
- const k2=s*.11;o=quadT(buf,o,[m[0]-rr[0]*k2-uu[0]*k2,m[1]-rr[1]*k2-uu[1]*k2,m[2]-rr[2]*k2-uu[2]*k2],[m[0]+rr[0]*k2-uu[0]*k2,m[1]+rr[1]*k2-uu[1]*k2,m[2]+rr[2]*k2-uu[2]*k2],[m[0]+rr[0]*k2+uu[0]*k2,m[1]+rr[1]*k2+uu[1]*k2,m[2]+rr[2]*k2+uu[2]*k2],[m[0]-rr[0]*k2+uu[0]*k2,m[1]-rr[1]*k2+uu[1]*k2,m[2]-rr[2]*k2+uu[2]*k2],1,.97,.8,al);
+ for(let k=0;k<4;k++)o=spike(k*PI/2,tc?1.5:1.15,.34,t1[0],t1[1],t1[2],al*.85);
+ for(let k=0;k<4;k++)o=spike(k*PI/2+PI/4,.7,.26,t2[0],t2[1],t2[2],al*.6);
+ const k2=s*.11;o=quadT(buf,o,[m[0]-rr[0]*k2-uu[0]*k2,m[1]-rr[1]*k2-uu[1]*k2,m[2]-rr[2]*k2-uu[2]*k2],[m[0]+rr[0]*k2-uu[0]*k2,m[1]+rr[1]*k2-uu[1]*k2,m[2]+rr[2]*k2-uu[2]*k2],[m[0]+rr[0]*k2+uu[0]*k2,m[1]+rr[1]*k2+uu[1]*k2,m[2]+rr[2]*k2+uu[2]*k2],[m[0]-rr[0]*k2+uu[0]*k2,m[1]-rr[1]*k2+uu[1]*k2,m[2]-rr[2]*k2+uu[2]*k2],t3[0],t3[1],t3[2],al);
  return o}
 
 /* ===== armas detalhadas, braços e animações em primeira pessoa ===== */
@@ -2439,7 +2446,7 @@ function hudKill(t,src,head){
  kfAdd(t,src,head);
  if(src&&(src.own||src)===PL&&t.team!==PL.team){FIN.lk=T0;FIN.lv=t;FIN.lw=(src.w&&src.w.id)||''}
  if(t===PL){STK=0;MKN=0;MKT=0;return}
- if((src.own||src)===PL&&t.team!==PL.team)plKill(t,head,src.w&&src.w.id)}
+ if((src.own||src)===PL&&t.team!==PL.team){plKill(t,head,src.w&&src.w.id);if(skFx())skKill(t,head)}}
 function specT(){
  if(PL.alive||!EXTRA.length)return null;
  if(SPT&&SPT.alive&&SPT.team===PL.team)return SPT;
@@ -2557,8 +2564,10 @@ const FINM=[null,
  {t:'ABATE DOURADO',c:[1,.78,.2],d:[.55,.33,.04],m:.95,g:[1,.86,.36]},
  {t:'ABATE NEON',c:[.1,.95,1],d:[.02,.4,.55],m:.95,g:[.3,1,1]}];
 const FINN=['','VERDE','NINJA','LARANJA','ÁRTICO','ROSA','OURO','NEON'];
-const FTHW={1:6,2:7,3:4,4:2};
-const finTheme=()=>(S.sk===6||S.ws===1)?6:S.sk>0?S.sk:(FTHW[S.ws]||0);
+FINM[9]={t:'ABATE SOMBRA',c:[.58,.28,1],d:[.14,.04,.34],m:.6,g:[.74,.44,1]};FINN[9]='SOMBRA';
+const FTHW={1:6,2:7,3:4,4:9};
+/* a skin da ARMA manda no tema do abate; sem skin de arma vale a roupa */
+const finTheme=()=>(S.ws>0&&FTHW[S.ws])||(S.sk>0?S.sk:0);
 const FIN={kat:0,pv:0,lw:'',on:0,th:6,fo:0,arm:0,aw:0,t:0,T:5.7,lk:-9,lv:null,vo:0,sk:6,ev:0,pc:null,sh:0,ft:-9,nt:0,h0:null,dy:.38};
 const fRm=(t,a,b)=>vsm((t-a)/(b-a));
 const fCr=(a,b,c,d,u)=>.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);
@@ -2613,7 +2622,7 @@ function finPose(T){
  return FIN.pc={T,W,V,HM,held,hp,mt:fRm(T,2.7,3.45)}}
 /* palco: laje escura + anel colorido */
 function finStage(buf,o){
- const M=FINM[FIN.th]||FINM[6],c=M.c;
+ const M=FINM[FIN.th]||FINM[6],K=FIN.kat?skFx():null,c=K?K.c:M.c;
  o=emitBox(buf,o,null,-9,-.6,-9,9,0,9,.075,.07,.065,.55,true);
  for(let i=0;i<24;i++){const an=i/24*TAU;o=emitBox(buf,o,aMul(aT(Math.cos(an)*2.5,0,Math.sin(an)*2.5),aRy(-an-PI/2)),-.34,0,-.05,.34,.014,.05,c[0],c[1],c[2],.9,true)}
  for(let i=0;i<16;i++){const an=i/16*TAU;o=emitBox(buf,o,aMul(aT(Math.cos(an)*1.5,0,Math.sin(an)*1.5),aRy(-an-PI/2)),-.3,0,-.03,.3,.01,.03,c[0]*.6,c[1]*.6,c[2]*.6,.9,true)}
@@ -2666,7 +2675,7 @@ function finBurst(x,y,z,n,sp,col){for(let i=0;i<n;i++){if(FXP.length>150)return;
 function finFlash(hp){const M=FINM[FIN.th]||FINM[6];
  FXF.push({x:hp[0],y:hp[1],z:hp[2],life:.16,s:3.2,r:rnd()*TAU});
  fxRing(hp[0],0,hp[2],M.g,3.2,.7);fxRing(0,0,0,M.g,4.4,.95);
- finBurst(hp[0],hp[1],hp[2],46,3.4,M.g);
+ finBurst(hp[0],hp[1],hp[2],46,3.4,M.g);skFinBurst(hp[0],hp[1],hp[2],1.2);
  FIN.ft=FIN.t;FIN.sh=.8;sfx('win');vib(70);
  const t=$('finT');t.className='';void t.offsetWidth;t.className='s'}
 /* elementos da tela (letterbox, fade, brilho) */
@@ -2684,7 +2693,8 @@ function finStart(){
  {const V=finBody({x:FIN.h0[0],y:0,z:FIN.h0[2],yaw:0,out:OUTF[FIN.vo],kn:1,lean:0,hd:0,hx:0,rt:.05,rp:.14,lt:.05,lp:-.14});FIN.dy=FIN.h0[1]-V.HA[7]}}
  bannerHide();fxClear();inputReset();
  const M=FINM[FIN.th]||FINM[6],e=$('fin'),rg=c=>'rgb('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+')';
- e.style.setProperty('--fc',rg(M.c));e.style.setProperty('--fd',rg(M.d));e.style.setProperty('--fg',rg(M.g));e.classList.remove('fo');
+ const K=FIN.kat?skFx():null;
+ e.style.setProperty('--fc',rg(K?K.c:M.c));e.style.setProperty('--fd',rg(K?K.d:M.d));e.style.setProperty('--fg',rg(K?K.h:M.g));e.classList.remove('fo');
  $('finT').textContent=M.t;$('finT').className='';$('finS').textContent=FIN.kat?'CORTE FATAL':'SKIN '+FINN[FIN.th];
  setUI();finDom(0);sfx('click')}
 function finEnd(){
@@ -2704,6 +2714,7 @@ function finUpdate(rd){
  if(ST!=='rend'){FIN.on=0;finRestore();finLensClear();return}
  if(FIN.kat){finKUpdate(rd);return}
  const T=FIN.t+=(FIN.fz?0:rd),M=FINM[FIN.th]||FINM[6],P=finPose(T),hp=P.hp;
+ if(!FIN.fz)skFinTick(rd,T);
  if(!(FIN.ev&1)&&T>=1.25){FIN.ev|=1;sfx('click')}
  if(!(FIN.ev&2)&&T>=1.5){FIN.ev|=2;sfx('break',1,0);finBurst(hp[0],hp[1],hp[2],14,1.6,[1,1,1]);FIN.sh=1}
  if(!(FIN.ev&4)&&T>=2.7){FIN.ev|=4;sfx('heal')}
@@ -3280,7 +3291,7 @@ function finKScene(buf,o,T){
  for(const q of W.P)o=emitBox(buf,o,q.A,q.x0,q.y0,q.z0,q.x1,q.y1,q.z1,q.c[0],q.c[1],q.c[2],q.m,false);
  for(const q of P.V.P)o=emitBox(buf,o,q.A,q.x0,q.y0,q.z0,q.x1,q.y1,q.z1,q.c[0],q.c[1],q.c[2],q.m,false);
  /* katana + punho + sangue na lâmina */
- o=emitGunParts(buf,o,aMul(P.G,SC3(1.35)),'ka',null,0,1);
+ GWS=skFx()?(S.ws|0):0;o=emitGunParts(buf,o,aMul(P.G,SC3(1.35)),'ka',null,0,1);GWS=0;
  o=emitBox(buf,o,P.G,-.05,-.05,-.1,.05,.05,.07,SKIN[0],SKIN[1],SKIN[2],.1,false);
  if(P.bl>0){const GS=aMul(P.G,aMul(SC3(1.08),aT(0,0,-.05))),z0=-.25-.62*P.bl;
   o=emitBox(buf,o,GS,-.0068,-.0218,z0,.0068,.002,-.25,.5,.02,.04,.35,false)}
@@ -3304,7 +3315,8 @@ function finKScene(buf,o,T){
 function finKTrans(buf,g,B){
  const T=FIN.t,P=finKPose(T),rr=B.r,uu=B.u;
  for(let i=1;i<KT.length;i++){const a=KT[i-1],b=KT[i],al=.4*(1-clamp((T-b.t)/.5,0,1));if(al<=.01)continue;
-  g=quadT(buf,g,a.base,a.tip,b.tip,b.base,1,.93,.88,al)}
+  const tc=skKTrail();if(tc){g=quadT(buf,g,a.base,a.tip,b.tip,b.base,tc[0],tc[1],tc[2],Math.min(1,al*1.5));g=quadT(buf,g,a.base,[a.base[0]+(a.tip[0]-a.base[0])*.6,a.base[1]+(a.tip[1]-a.base[1])*.6,a.base[2]+(a.tip[2]-a.base[2])*.6],[b.base[0]+(b.tip[0]-b.base[0])*.6,b.base[1]+(b.tip[1]-b.base[1])*.6,b.base[2]+(b.tip[2]-b.base[2])*.6],b.base,1,1,1,al*.5)}
+  else g=quadT(buf,g,a.base,a.tip,b.tip,b.base,1,.93,.88,al)}
  if(P.cut){const R=.1+.8*vsm((T-KTC-.2)/4.2),cx=0,cz=.95,pn=KST.ps.length;
   for(let i=0;i<pn;i++){const a0=i/pn*TAU,a1=(i+1)/pn*TAU,r0=R*KST.ps[i],r1=R*KST.ps[(i+1)%pn];
    g=tri(buf,g,cx,.02,cz,cx+Math.cos(a0)*r0,.02,cz+Math.sin(a0)*r0,cx+Math.cos(a1)*r1,.02,cz+Math.sin(a1)*r1,.3,.01,.025,.93)}}
@@ -3357,10 +3369,13 @@ function finKInit(){
 function finKUpdate(rd){
  const dt=(FIN.fz?0:rd)*kSlow(FIN.t),T=FIN.t+=dt,P=finKPose(T),ev=(b,t)=>{if(!(FIN.ev&b)&&T>=t){FIN.ev|=b;return true}return false},n=P.neck,up=P.nup;
  if(T-FIN.kl>.5)FIN.ev=65535;FIN.kl=T;
+ if(!FIN.fz)skFinTick(rd,T);
+ if(T>1.05&&T<1.75&&!FIN.fz)skKSpark(P,T);
+ if(!FIN.fz)skKHold(P,T);
  if(ev(1,.3))sfx('ksh');
  if(ev(2,1.03))sfx('ka',1.1);
  if(ev(4,KTC)){sfx('sl');vib(45);FIN.sh=.9;FXF.push({x:n[0],y:n[1],z:n[2],life:.12,s:1.7,r:rnd()*TAU});
-  kDrops(n[0],n[1],n[2],3.4,1.1,.5,80,3.4,.7,.036);kDrops(n[0],n[1],n[2],0,3.2,0,26,1.8,.5,.03);kMist(n,3,1.2,.3)}
+  kDrops(n[0],n[1],n[2],3.4,1.1,.5,80,3.4,.7,.036);kDrops(n[0],n[1],n[2],0,3.2,0,26,1.8,.5,.03);kMist(n,3,1.2,.3);skFinBurst(n[0],n[1],n[2],.55)}
  if(ev(8,1.85)){const q=P.tip;kDrops(q[0],q[1],q[2],.8,-.4,.6,26,2.4,.6,.03)}
  if(ev(16,KTH)){sfx('ha',.9);vib(25);FIN.sh=.35;const hb=P.hd?[P.hd.HM[3],P.hd.HM[7],P.hd.HM[11]]:n;kDrops(hb[0],hb[1],hb[2],0,.4,0,18,1.8,.6,.03)}
  if(ev(32,KSQ)){sfx('sq');vib(25)}
@@ -3369,7 +3384,7 @@ function finKUpdate(rd){
  if(ev(256,KBT)){const hb=P.W.handL,c=[hb[0],hb[1],hb[2]+.26];
   sfx('bst');vib(100);FIN.sh=1.3;FIN.ft=T;
   kDrops(c[0],c[1],c[2],0,.6,0,190,5.6,1,.05);kGibs(c,30);kMist(c,12,2.4,.34);
-  FXF.push({x:c[0],y:c[1],z:c[2],life:.14,s:3,r:rnd()*TAU});fxRing(c[0],0,c[2],[1,.15,.1],2.6,.6);
+  FXF.push({x:c[0],y:c[1],z:c[2],life:.14,s:3,r:rnd()*TAU});fxRing(c[0],0,c[2],[1,.15,.1],2.6,.6);skFinBurst(c[0],c[1],c[2],1.5);
   const t=$('finT');t.className='';void t.offsetWidth;t.className='s'}
  if(ev(512,KBT+.06))finLens();
  if(ev(1024,KBT+2.4)){const e=$('finBl');if(e)e.className='off'}
@@ -3390,6 +3405,99 @@ function finPreview(){
  if(ST!=='menu')return;
  if(!S.bl){toast('LIGUE O SANGUE NAS CONFIGURAÇÕES');return}
  closeCfg();if(!BOT.ai)BOT.ai=mkAI(0);FIN.pv=1;FIN.lv=null;FIN.lw='ka';FIN.sk=S.sk;ST='rend';STT=99;audioInit();finStart()}
+
+/* ===== v11.2: EFEITOS POR SKIN DE ARMA (gráfico ALTO ou mais) =====
+   tiro: rastro/clarão/faíscas na cor da skin · abate: pilar de luz + explosão · cutscene: partículas e brilho da skin */
+const SKFX=[null,
+ {k:'gold',c:[1,.8,.22],h:[1,.95,.6],d:[.62,.4,.06]},
+ {k:'neon',c:[.1,.95,1],h:[.75,1,1],d:[.03,.42,.58]},
+ {k:'ice',c:[.62,.9,1],h:[.93,.99,1],d:[.3,.62,.95]},
+ {k:'shd',c:[.62,.26,1],h:[.85,.62,1],d:[.2,.05,.46]}];
+let SKMZ=null,SKA=0,SKF=0;
+function skFx(){return QA>=2&&(S.ws|0)>0?SKFX[S.ws|0]||null:null}
+const skRg=c=>'rgb('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+')';
+/* brilho pulsante da arma na mão (alimenta o bloom) */
+function skGlow(t){const K=skFx();if(!K)return 0;
+ if(K.k==='neon')return .035+.03*Math.sin(t*4.2);
+ if(K.k==='gold')return .018+.02*Math.max(0,Math.sin(t*2.6));
+ if(K.k==='shd')return .012+.012*Math.sin(t*2.1);
+ return .01+.01*Math.sin(t*3)}
+/* primitivas */
+function skSp(x,y,z,vx,vy,vz,c,s,lf){if(FXS.length<300)FXS.push({x,y,z,vx,vy,vz,life:lf,hit:0,s,c})}
+function skPf(x,y,z,vx,vy,vz,c,s,lf,al,gk,cap){if(FXP.length<(cap||50))FXP.push({x,y,z,vx,vy,vz,life:lf,max:lf,s,hit:0,col:c,al,gk})}
+function skLn(x0,y0,z0,x1,y1,z1,c,w,lf){const dx=x1-x0,dy=y1-y0,dz=z1-z0,len=Math.hypot(dx,dy,dz)||1;if(FXT.length>66)return;
+ FXT.push({x0,y0,z0,x1,y1,z1,ux:dx/len,uy:dy/len,uz:dz/len,len,sp:0,tl:0,life:lf,max:lf,w,c})}
+/* raio elétrico com zigue-zague (neon) */
+function skArc(x,y,z,r,c){let px=x,py=y,pz=z;const n=4,ax=(rnd()-.5)*2*r,ay=(rnd()-.2)*r,az=(rnd()-.5)*2*r;
+ for(let i=1;i<=n;i++){const u=i/n,j=i<n?.18*r:0,nx=x+ax*u+(rnd()-.5)*j,ny=y+ay*u+(rnd()-.5)*j,nz=z+az*u+(rnd()-.5)*j;skLn(px,py,pz,nx,ny,nz,c,.012,.14);px=nx;py=ny;pz=nz}}
+/* ---- tiro ---- */
+function skMuzzle(K,x,y,z,B){
+ for(let i=0;i<3;i++){const sp=2.5+rnd()*3,a=(rnd()-.5)*.9,b=(rnd()-.5)*.9;
+  skSp(x,y,z,(B.f[0]+B.r[0]*a+B.u[0]*b)*sp,(B.f[1]+B.r[1]*a+B.u[1]*b)*sp+.6,(B.f[2]+B.r[2]*a+B.u[2]*b)*sp,i&1?K.h:K.c,.02+rnd()*.016,.3+rnd()*.22)}
+ if(K.k==='ice')skPf(x+B.f[0]*.12,y+B.f[1]*.12,z+B.f[2]*.12,B.f[0]*.7,B.f[1]*.7+.25,B.f[2]*.7,[.8,.95,1],.045,.5,.55,2.4,48);
+ else if(K.k==='shd')skPf(x+B.f[0]*.12,y+B.f[1]*.12,z+B.f[2]*.12,B.f[0]*.5,B.f[1]*.5+.4,B.f[2]*.5,[.36,.12,.7],.05,.6,.6,2.2,48)}
+function skImpact(K,x,y,z,nx,ny,nz,hit,first){
+ const n=hit?9:6;
+ for(let i=0;i<n;i++){const sp=1.5+rnd()*3.5;skSp(x,y,z,(nx*1.2+(rnd()-.5)*2)*sp,(ny*1.2+rnd()*1.4)*sp*.8+1,(nz*1.2+(rnd()-.5)*2)*sp,i&1?K.h:K.c,.022+rnd()*.022,.35+rnd()*.35)}
+ x+=nx*.04;y+=ny*.04;z+=nz*.04;
+ if(K.k==='ice'){skPf(x,y,z,nx*.5,.35+ny*.5,nz*.5,[.82,.96,1],.07,.6,.6,2.4);for(let i=0;i<3;i++)skSp(x,y,z,(nx+(rnd()-.5)*1.6)*2.4,(ny+rnd())*2.4+1.2,(nz+(rnd()-.5)*1.6)*2.4,[.95,1,1],.04+rnd()*.025,.5+rnd()*.3)}
+ else if(K.k==='shd'){skPf(x,y,z,nx*.4,.5+ny*.4,nz*.4,[.38,.12,.72],.09,.9,.65,1.8);skPf(x,y,z,nx*.2,.9,nz*.2,[.12,.03,.28],.06,.8,.5,2)}
+ else if(K.k==='gold'){for(let i=0;i<4;i++)skSp(x,y,z,(nx+(rnd()-.5)*2)*1.6,(ny+rnd()*1.6)*2+1,(nz+(rnd()-.5)*2)*1.6,K.h,.016+rnd()*.012,.7+rnd()*.5)}
+ else if(first){skArc(x,y,z,.55,K.c);skArc(x,y,z,.45,K.h)}}
+/* ---- abate ---- */
+function skFlash(K){const e=$('skFl');if(!e)return;e.style.setProperty('--sk',skRg(K.c));e.className='';void e.offsetWidth;e.className='on'}
+function skBurst(x,y,z,K,sc,pil){
+ sc=sc||1;const dd=Math.hypot(x-CAM.x,z-CAM.z),ds=clamp(dd/6,1,2.4);
+ if(pil!==0){skLn(x,y,z,x,y+4.8,z,K.c,.085*sc*ds,.5);skLn(x,y,z,x,y+4.8,z,K.h,.03*sc*ds,.4)}
+ fxRing(x,y,z,K.c,2.3*sc,.62);fxRing(x,y,z,K.h,1.3*sc,.4);
+ FXF.push({x,y:y+1,z,life:.12,s:(.7+.45*sc)*ds,r:rnd()*TAU,c:K.c});
+ skPf(x,y+1,z,0,.2,0,K.c,.26*sc*ds,.3,.6,2.2,105);
+ const k=K.k;
+ if(k==='gold'){for(let i=0;i<40*sc;i++){const an=rnd()*TAU,v=1+rnd()*3.4;skSp(x+(rnd()-.5)*.3,y+.5+rnd()*.8,z+(rnd()-.5)*.3,Math.cos(an)*v,3+rnd()*6,Math.sin(an)*v,i&1?K.h:K.c,(.055+rnd()*.06)*ds,.9+rnd()*.7)}}
+ else if(k==='neon'){for(let i=0;i<30*sc;i++){const an=rnd()*TAU,v=2+rnd()*5;skSp(x,y+1,z,Math.cos(an)*v,1+rnd()*4,Math.sin(an)*v,i&1?K.h:K.c,(.05+rnd()*.05)*ds,.45+rnd()*.4)}
+  for(let i=0;i<6;i++)skArc(x,y+1,z,(1.2+rnd())*sc*ds,i&1?K.h:K.c)}
+ else if(k==='ice'){for(let i=0;i<30*sc;i++){const an=rnd()*TAU,v=1.5+rnd()*4.5;skSp(x,y+1,z,Math.cos(an)*v,1.5+rnd()*5,Math.sin(an)*v,i%3?K.h:K.c,(.065+rnd()*.07)*ds,.7+rnd()*.5)}
+  for(let i=0;i<10;i++){const an=rnd()*TAU;skPf(x+Math.cos(an)*.3,y+.4+rnd()*1.2,z+Math.sin(an)*.3,Math.cos(an)*1.2,.3+rnd()*.5,Math.sin(an)*1.2,[.8,.95,1],.16*ds,1,.65,2.6,105)}}
+ else{for(let i=0;i<12*sc;i++){const an=rnd()*TAU,r=rnd()*.45;skPf(x+Math.cos(an)*r,y+.2+rnd()*.6,z+Math.sin(an)*r,Math.cos(an)*.4,1+rnd()*1.5,Math.sin(an)*.4,i&1?[.45,.15,.85]:[.16,.04,.34],(.2+rnd()*.12)*ds,1.2+rnd()*.5,.75,1.6,108)}
+  for(let i=0;i<22*sc;i++){const an=rnd()*TAU,v=.6+rnd()*1.8;skSp(x+Math.cos(an)*.2,y+.4+rnd()*1,z+Math.sin(an)*.2,Math.cos(an)*v,2+rnd()*4,Math.sin(an)*v,i&1?K.h:K.c,(.05+rnd()*.05)*ds,.8+rnd()*.6)}}}
+function skKill(t,head){const K=skFx();if(!K||!t)return;
+ skBurst(t.x,t.y,t.z,K,head?1.35:1);skFlash(K);if(head)fxRing(t.x,t.y+1.6,t.z,K.h,1.2,.4)}
+/* ---- ambiente da arma na mão (partículas leves saindo da arma) ---- */
+function skTick(dt){
+ const K=skFx();if(!K||FIN.on||!SKMZ||!PL||!PL.alive)return;
+ SKA+=dt*(K.k==='neon'?9:7);let n=0;
+ while(SKA>=1&&n++<2){SKA--;const m=SKMZ,u=rnd()*.55,a=(rnd()-.5)*.1,b=(rnd()-.5)*.1;
+  const x=m.p[0]-m.f[0]*u+m.r[0]*a+m.u[0]*b,y=m.p[1]-m.f[1]*u+m.r[1]*a+m.u[1]*b,z=m.p[2]-m.f[2]*u+m.r[2]*a+m.u[2]*b;
+  if(K.k==='gold')skPf(x,y,z,(rnd()-.5)*.1,.1+rnd()*.15,(rnd()-.5)*.1,K.h,.012,.7,.9,.3,48);
+  else if(K.k==='neon')skPf(x,y,z,m.f[0]*.4,m.f[1]*.4+.05,m.f[2]*.4,K.c,.011,.4,.9,.3,48);
+  else if(K.k==='ice')skPf(x,y,z,(rnd()-.5)*.08,-.12-rnd()*.12,(rnd()-.5)*.08,[.85,.97,1],.016,.9,.5,.5,48);
+  else skPf(x,y,z,(rnd()-.5)*.1,.25+rnd()*.25,(rnd()-.5)*.1,rnd()<.5?[.5,.18,.9]:[.2,.05,.4],.025,.8,.55,1.2,48)}}
+/* ---- cutscene: partículas de ambiente + explosões ---- */
+function skFinTick(rd,T){
+ const K=skFx();if(!K)return;
+ SKF+=rd*(K.k==='ice'?30:26);let n=0;
+ while(SKF>=1&&n++<3){SKF--;const an=rnd()*TAU,r=.3+rnd()*2.4,x=Math.cos(an)*r,z=Math.sin(an)*r;
+  if(FXP.length>120)continue;
+  if(K.k==='gold')FXP.push({x,y:.1+rnd()*2.4,z,vx:0,vy:.15+rnd()*.3,vz:0,life:1.4,max:1.4,s:.022,hit:0,col:rnd()<.5?K.h:K.c,al:.95,gk:.3});
+  else if(K.k==='neon')FXP.push({x,y:.05,z,vx:0,vy:.9+rnd()*1.4,vz:0,life:1.1,max:1.1,s:.02,hit:0,col:rnd()<.4?K.h:K.c,al:.95,gk:.4});
+  else if(K.k==='ice')FXP.push({x,y:2.6+rnd()*.8,z,vx:(rnd()-.5)*.2,vy:-.35-rnd()*.3,vz:(rnd()-.5)*.2,life:2.2,max:2.2,s:.028,hit:0,col:[.9,.98,1],al:.9,gk:.2});
+  else FXP.push({x,y:.05,z,vx:(rnd()-.5)*.1,vy:.5+rnd()*.7,vz:(rnd()-.5)*.1,life:1.6,max:1.6,s:.07,hit:0,col:rnd()<.5?[.48,.16,.9]:[.2,.06,.42],al:.7,gk:1.5})}}
+/* clarão da cena (abate/explosão da cabeça): sobe a explosão da skin */
+function skFinBurst(x,y,z,sc){const K=skFx();if(!K)return;skBurst(x,y,z,K,sc||1.2,0);FXF.push({x,y,z,life:.12,s:2.2*(sc||1.2),r:rnd()*TAU})}
+/* katana: rastro e brilho na cor da skin */
+function skKTrail(){const K=skFx();return K?K.c:null}
+function skKSpark(P,T){const K=skFx();if(!K)return;
+ const q=P.tip,b=P.base;
+ for(let i=0;i<2;i++){const u=rnd(),x=b[0]+(q[0]-b[0])*u,y=b[1]+(q[1]-b[1])*u,z=b[2]+(q[2]-b[2])*u;skPf(x,y,z,(rnd()-.5)*.2,(rnd()-.2)*.3,(rnd()-.5)*.2,K.c,.1,.35,.6,1.2,120)}
+ for(let i=0;i<2;i++){const u=.3+rnd()*.7,x=b[0]+(q[0]-b[0])*u,y=b[1]+(q[1]-b[1])*u,z=b[2]+(q[2]-b[2])*u;
+  skSp(x,y,z,(rnd()-.5)*1.4,.4+rnd()*1.2,(rnd()-.5)*1.4,i?K.h:K.c,.02+rnd()*.02,.45+rnd()*.35)}
+ if(K.k==='shd'&&rnd()<.5)skPf(q[0],q[1],q[2],(rnd()-.5)*.3,.3+rnd()*.3,(rnd()-.5)*.3,[.4,.14,.78],.05,.7,.6,1.6,120);
+ if(K.k==='ice'&&rnd()<.5)skPf(q[0],q[1],q[2],(rnd()-.5)*.3,-.2,(rnd()-.5)*.3,[.88,.97,1],.03,.9,.6,.8,120)}
+/* katana: brilho da skin em volta da cabeça enquanto a mão aperta */
+function skKHold(P,T){const K=skFx();if(!K||!P.hd||T<2.9||T>3.95)return;
+ const c=P.hd.c,k=clamp((T-2.9)/1,0,1);
+ if(rnd()<.35+.5*k){const an=rnd()*TAU,r=.14+rnd()*.12;skPf(c[0]+Math.cos(an)*r,c[1]+(rnd()-.5)*.2,c[2]+Math.sin(an)*r,Math.cos(an)*.25,.15+rnd()*.3,Math.sin(an)*.25,rnd()<.4?K.h:K.c,.05+.05*k,.5,.7,1.4,120)}
+ if(rnd()<.2+.5*k)skSp(c[0],c[1],c[2],(rnd()-.5)*1.8,.5+rnd()*1.5,(rnd()-.5)*1.8,K.h,.02+rnd()*.02,.5+rnd()*.3)}
 
 /* ===== fluxo do jogo, HUD, menus ===== */
 const ACT=[];let PL=null,BOT=null,ST='menu',PST='fight',STT=0,roundT=0,scores=[0,0],round=0,target=5,bag=[],lastPair=-1,lastW=-1,curW=WP[0],CAMY=1.7,menuAng=0,cfgOpen=false,pfOpen=false,recOpen=false,arOpen=false,SLE=null,cfgFrom='menu',lastCount=9,lastWin=-1,bnrT=0,indT=0,hdrT=0;
@@ -3654,6 +3762,7 @@ function boot(){
  $('ld').classList.add('hide');finInit();tutInit();gyrSet(S.gy);applyCross();if(dailyBonus())setTimeout(()=>toast('BÔNUS DIÁRIO: +50 moedas'),1200);setUI();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});window.addEventListener('blur',()=>{pauseGame()});
  window.DBG={get st(){return ST},get scores(){return scores},get round(){return round},get PL(){return PL},get BOT(){return BOT},get MAP(){return MAP},get curW(){return curW},get roundT(){return roundT},get QA(){return QA},get CAM(){return CAM},
+  SKFX,skFx,skKill,skBurst,skTick,skFinTick,skFinBurst,skImpact,skMuzzle,skGlow,get SKMZ(){return SKMZ},FXS,FXT,FXP,FXR,finTheme,FTHW,FINM,set QA(v){QA=v},
   finKScene,finKTrans,finLens,finBody,finKPose,finPreview,finKInit,finKUpdate,kSlow,katOk,FKFK,kHead,KB,KG,KM,KD,KT,finEnd,finStart,
   ENT,EDEF,entInit,entClear,entUpdate,entHit,entKill,entExplode,entFree,ENS,navPatch,navBuild,aaApply,aaPick,wSens,AAP,get AAV(){return AAV},PHY,PHYN,phyRef,wkProbe,wallKick,mantle,knock,blastPush,grenActors,styleTags,GYR,gyrOri,gyrApply,gyrSet,MU,musMode,musStep,musTick,tutShow,tutClose,cfg3Click,audTick,FIN,finWant,finStart,finUpdate,admOn,admAim,admTapG,admCz,espOn,admAP,AIMFOV,chAdd,xpInfo,pfLabels,SKN,SKW,ACH,achCheck,rankOf,dailyBonus,hudKill,plKill,cfg2Click,applyCross,hurtActor,EXTRA,aliveN,teamHp,syncTeams,GMD,ggi,GGW,trainTick,CLS,HSC,FXB,FXG,fxBlood,hscStart,camBasis,rayActor,start:startMatch,pause:pauseGame,resume:resumeGame,toMenu,sim,WP,MAPDEFS,newMap,getMap,useMap,setMap,navFlow,navDir,los,rayWorld,groundAt,mkAI,aiThink,actorTick,revive,giveWeapon,hurtActor,shoot,PRY,pryUpdate,pryReset,get TSC(){return TSC},RAG,setLoadout,switchSlot,GRN,CATS,grenadeUpdate,explode,fxBoom,ACT,S,get IN(){return IN},BOT_AI:()=>BOT.ai,nextRound,endRound,tick:(dt)=>{if(uiPlay())sim(dt)},HI,fxClear,NN,NO,get nvW(){return nvW},get nvH(){return nvH},mkActor,net:window.DBG_NET,netTick,setAuto:(on)=>{PL.ai=on?mkAI(1):null}};
  if(URLQ.has('auto')){S.map=clamp(parseInt(URLQ.get('map')||'0')||0,0,9);S.diff=clamp(parseInt(URLQ.get('diff')||'1'),0,2);S.rounds=parseInt(URLQ.get('rounds')||'3')||3;startMatch()}
