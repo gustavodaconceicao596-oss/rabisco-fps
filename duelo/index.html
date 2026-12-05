@@ -35,6 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1118;font-family:"A
 #cross.cs2:after{content:"";position:absolute;left:calc(var(--g)*-1 - 2.4vmin);top:calc(var(--g)*-1 - 2.4vmin);width:calc(4.8vmin + var(--g)*2);height:calc(4.8vmin + var(--g)*2);border:.35vmin solid var(--cc,#fff);border-radius:50%;box-shadow:0 0 0 .2vmin #000,inset 0 0 0 .2vmin #000}
 #cf1,#cf2{min-width:min(calc(var(--W)*.94),160vmin);display:grid;grid-template-columns:1fr 1fr;column-gap:5vmin;align-content:start}#cf1>h2,#cf2>h2,#cf1>.row,#cf2>.row{grid-column:1/-1}
 #pfC{display:grid;grid-template-columns:1fr 1fr;column-gap:2vmin}#pfC .rec{font-size:2.5vmin;margin:.45vmin 0;padding:.6vmin 1.4vmin}
+#admH{position:absolute;left:0;top:0;width:12vmin;height:12vmin;z-index:5}#admIn{font-size:9vmin;letter-spacing:1vmin;color:#ffd84a;margin:.6vmin 0 1.2vmin;font-family:monospace;min-height:11vmin}#admMsg{font-size:3.2vmin;color:#fff;margin:1vmin 0}#admAct{display:flex;flex-direction:column;gap:1.4vmin;margin:1vmin 0 1.4vmin}
 #pfTb{display:flex;gap:1vmin;margin:1vmin 0 1.2vmin}#pfTb button{flex:1;font:800 2.5vmin system-ui,sans-serif;background:rgba(255,255,255,.1);border:.4vmin solid rgba(255,255,255,.35);border-radius:1.2vmin;color:#fff;padding:.9vmin .4vmin}#pfTb button.on{background:#ffd84a;color:#000;border-color:#ffd84a}
 .pfh{flex-basis:100%;font:800 2.4vmin system-ui,sans-serif;color:#ffd84a;text-align:left;margin:.4vmin 0 0}
 #cross .u{transform:translateY(calc(var(--g)*-1))}#cross .d{transform:translateY(var(--g))}#cross .l{transform:translateX(calc(var(--g)*-1))}#cross .r{transform:translateX(var(--g))}
@@ -235,7 +236,7 @@ html.lscp #rot{display:none}
  <div class="cb" id="bP" data-b="pause">II</div>
  <div id="slots" class="hide"><div class="sl" data-b="slot0"><b>1</b><span></span><small></small></div><div class="sl" data-b="slot1"><b>2</b><span></span><small></small></div><div class="sl" data-b="slot2"><b>3</b><span></span><small></small></div><div class="sl" data-b="slot3"><b>4</b><span></span><small></small></div></div>
 </div>
-<div id="mm" class="scr hide"><div class="pnl">
+<div id="mm" class="scr hide"><div id="admH"></div><div class="pnl">
  <div class="menuw"><div><h1>DUELO<br><em>ARENA</em></h1><div class="sub" id="mSub">1 contra 1 • escolha seu arsenal</div></div>
  <div>
   <div class="row"><button class="btn g" id="mPlay" style="font-size:4.6vmin;padding:2.6vmin 1vmin">JOGAR</button><button class="btn pu" id="mOn">ONLINE</button></div>
@@ -293,6 +294,12 @@ html.lscp #rot{display:none}
  <h2>PERFIL</h2><div id="pfT"></div><div id="pfTb"><button data-pt="0">PERFIL</button><button data-pt="1">LOJA</button><button data-pt="2">CONQUISTAS</button><button data-pt="3">ARMAS</button></div><div id="pfC"></div><div id="pfS" class="hide"></div>
  <button class="btn g s" id="pBk" style="font-size:3.4vmin;padding:1.6vmin">VOLTAR</button>
 </div></div>
+<div id="adm" class="scr hide"><div class="pnl" style="min-width:min(calc(var(--W)*.8),96vmin)">
+ <h2>ADMINISTRADOR</h2><div id="admMsg"></div><div id="admIn">_</div>
+ <div class="pad" id="admPad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="x">⌫</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button data-d="0">0</button><button data-d="ok" style="background:#2e8b3d">OK</button></div>
+ <div id="admAct" class="hide"><button class="btn s" id="admAll">LIBERAR TUDO (MAX)</button><button class="btn s" id="admPw" style="font-size:3vmin">TROCAR SENHA</button></div>
+ <button class="btn g s" id="admBk" style="font-size:3.4vmin;padding:1.6vmin">VOLTAR</button>
+</div></div>
 <div id="rc" class="scr hide"><div class="pnl">
  <h2>RECORDES</h2><div id="recs"></div>
  <button class="btn g s" id="rBk" style="font-size:3.4vmin;padding:1.8vmin">VOLTAR</button>
@@ -326,7 +333,7 @@ function hexc(h){return[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/
 function hsh(n){n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n)}
 /* ajustes */
 const SKEY='duelo_arena_v1';
-const S={fov:92,as:5,iy:0,cs:0,cc:0,cz:3,dn:1,ws:0,wo:1,ac:0,pc:0,dd:0,q3:0,q4:0,q5:0,n3:0,n4:0,n5:0,wk_ar:0,wk_smg:0,wk_sg:0,wk_sn:0,wk_rv:0,wk_kn:0,wk_hg:0,wk_ka:0,wk_gr:0,bs:0,kt:0,rd:1,gm:0,tm:0,lay:{},xp:0,co:0,sk:0,own:1,q0:0,q1:0,q2:0,n0:0,n1:0,n2:0,sens:5,vol:7,q:2,aq:1,bl:1,fps:0,assist:1,fireL:1,vib:1,diff:1,rounds:5,map:0,mode:0,l0:0,l1:0,l2:0,l3:0,st:{m:0,w:0,l:0,rw:0,rl:0,hs:0,sh:0,ht:0}};
+const S={ap:0,fov:92,as:5,iy:0,cs:0,cc:0,cz:3,dn:1,ws:0,wo:1,ac:0,pc:0,dd:0,q3:0,q4:0,q5:0,n3:0,n4:0,n5:0,wk_ar:0,wk_smg:0,wk_sg:0,wk_sn:0,wk_rv:0,wk_kn:0,wk_hg:0,wk_ka:0,wk_gr:0,bs:0,kt:0,rd:1,gm:0,tm:0,lay:{},xp:0,co:0,sk:0,own:1,q0:0,q1:0,q2:0,n0:0,n1:0,n2:0,sens:5,vol:7,q:2,aq:1,bl:1,fps:0,assist:1,fireL:1,vib:1,diff:1,rounds:5,map:0,mode:0,l0:0,l1:0,l2:0,l3:0,st:{m:0,w:0,l:0,rw:0,rl:0,hs:0,sh:0,ht:0}};
 function sLoad(){try{const j=JSON.parse(localStorage.getItem(SKEY)||'null');if(j){for(const k in S){if(k==='st'){if(j.st)for(const q in S.st)if(typeof j.st[q]==='number')S.st[q]=j.st[q]}else if(k==='lay'){if(j.lay&&typeof j.lay==='object')for(const q in j.lay){const l=j.lay[q];if(Array.isArray(l)&&l.length===3&&l.every(v=>typeof v==='number'&&isFinite(v)))S.lay[q]=[clamp(l[0],-2000,2000),clamp(l[1],-2000,2000),clamp(l[2],.5,1.8)]}}else if(typeof j[k]==='number')S[k]=j[k]}}}catch(e){}
  S.sens=clamp(S.sens|0,1,10);S.vol=clamp(S.vol|0,0,10);S.q=clamp(S.q|0,0,4);S.bl=S.bl===0?0:1;S.diff=clamp(S.diff|0,0,2);S.map=clamp(S.map|0,0,9);S.tm=clamp(S.tm|0,0,2);S.gm=clamp(S.gm|0,0,6);S.fov=clamp(Math.round(S.fov/4)*4,76,112);S.as=clamp(S.as|0,1,10);S.iy=S.iy?1:0;S.cs=clamp(S.cs|0,0,3);S.cc=clamp(S.cc|0,0,4);S.cz=clamp(S.cz|0,1,5);S.dn=S.dn===0?0:1;S.rd=S.rd===0?0:1;S.ws=clamp(S.ws|0,0,4);S.wo=(S.wo|0)|1;if(!((S.wo>>S.ws)&1))S.ws=0;if(![3,5,7,10].includes(S.rounds))S.rounds=5;
  S.fps=S.fps?1:0;S.aq=S.aq?1:0;S.assist=S.assist?1:0;S.fireL=S.fireL?1:0;S.vib=S.vib?1:0}
@@ -2236,6 +2243,34 @@ function cfg2Click(c){
  else if(c==='rd')S.rd^=1;else if(c==='dn')S.dn^=1;else return false;
  applyFov();applyCross();cfg2Labels();return true}
 
+/* ===== área secreta do administrador (senha numérica) ===== */
+let admOpen=false,admIn='',admTmp='',admSt=0,admMode='in',admTaps=[];
+const admHash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0)*7+13)|0;return (h>>>0)||1};
+function admRender(){
+ const m=admSt===2?'ÁREA LIBERADA':admMode==='in'?'DIGITE A SENHA':admSt===0?'CRIE UMA SENHA (4 A 8 NÚMEROS)':'REPITA A SENHA';
+ $('admMsg').textContent=m;$('admIn').textContent=admSt===2?'✓':(admIn.replace(/./g,'●')||'_');
+ show('admPad',admSt<2);show('admAct',admSt===2)}
+function admOpenUI(){admOpen=true;admIn='';admTmp='';admSt=0;admMode=S.ap?'in':'new';admRender();setUI()}
+function admOk(){
+ if(admIn.length<4){toast('Mínimo de 4 números');sfx('empty');return}
+ if(admMode==='in'){if(admHash(admIn)===S.ap){admSt=2;sfx('win')}else{toast('Senha errada');sfx('empty')}admIn=''}
+ else if(admSt===0){admTmp=admIn;admIn='';admSt=1}
+ else if(admIn===admTmp){S.ap=admHash(admIn);sSave();admSt=2;admIn='';toast('Senha criada');sfx('win')}
+ else{toast('Não conferiu, tente de novo');sfx('empty');admSt=0;admIn='';admTmp=''}
+ admRender()}
+function admMax(){
+ S.own=(1<<SKN.length)-1;S.wo=(1<<SKW.length)-1;
+ let x=0;for(let l=1;l<99;l++)x+=100+(l-1)*50;S.xp=Math.max(S.xp,x);
+ S.co=Math.max(S.co,999999);S.ac=(1<<ACH.length)-1;
+ sSave();sfx('heal');toast('TUDO LIBERADO: nível 99, 999999 moedas, todas as skins e conquistas')}
+function admInit(){
+ const on2=(id,fn)=>$(id).addEventListener('click',e=>{e.stopPropagation();audioInit();sfx('click');fn()});
+ $('admH').addEventListener('click',()=>{const t=Date.now();admTaps=admTaps.filter(x=>t-x<2500);admTaps.push(t);if(admTaps.length>=3){admTaps=[];audioInit();admOpenUI()}});
+ $('admPad').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-d]');if(!b||admSt>1)return;audioInit();sfx('click');const d=b.getAttribute('data-d');
+  if(d==='x')admIn=admIn.slice(0,-1);else if(d==='ok'){admOk();return}else if(admIn.length<8)admIn+=d;admRender()});
+ on2('admAll',admMax);on2('admPw',()=>{admMode='new';admSt=0;admIn='';admTmp='';admRender()});
+ on2('admBk',()=>{admOpen=false;admIn='';admSt=0;setUI();menuLabels()})}
+
 /* ===== fluxo do jogo, HUD, menus ===== */
 const ACT=[];let PL=null,BOT=null,ST='menu',PST='fight',STT=0,roundT=0,scores=[0,0],round=0,target=5,bag=[],lastPair=-1,lastW=-1,curW=WP[0],CAMY=1.7,menuAng=0,cfgOpen=false,pfOpen=false,recOpen=false,arOpen=false,SLE=null,cfgFrom='menu',lastCount=9,lastWin=-1,bnrT=0,indT=0,hdrT=0;
 const URLQ=new URLSearchParams(location.search),DEMO=URLQ.has('demo');
@@ -2250,7 +2285,7 @@ const uiPlay=()=>ST==='count'||ST==='fight'||ST==='rend';
 const cache={};function setT(id,v){if(cache[id]!==v){cache[id]=v;$(id).textContent=v}}
 function setW(id,p){const v=Math.round(p);if(cache[id]!==v){cache[id]=v;$(id).style.width=v+'%'}}
 function setUI(){const inG=ST==='count'||ST==='fight'||ST==='rend'||ST==='pause'||ST==='mend',nE=!EDIT;
- show('mm',nE&&ST==='menu'&&!cfgOpen&&!recOpen&&!arOpen&&!olOpen&&!pfOpen);show('pf',nE&&pfOpen&&ST==='menu'&&!cfgOpen);show('ol',nE&&olOpen&&ST==='menu'&&!cfgOpen);show('png',!!NET.on&&inG);show('ar',nE&&arOpen&&ST==='menu');show('cf',cfgOpen);show('rc',nE&&recOpen);show('ps',nE&&(ST==='pause'||(NET.ov&&uiPlay()))&&!cfgOpen);show('end',nE&&ST==='mend'&&!cfgOpen);
+ show('mm',nE&&ST==='menu'&&!cfgOpen&&!recOpen&&!arOpen&&!olOpen&&!pfOpen&&!admOpen);show('adm',nE&&admOpen&&ST==='menu'&&!cfgOpen);show('pf',nE&&pfOpen&&ST==='menu'&&!cfgOpen);show('ol',nE&&olOpen&&ST==='menu'&&!cfgOpen);show('png',!!NET.on&&inG);show('ar',nE&&arOpen&&ST==='menu');show('cf',cfgOpen);show('rc',nE&&recOpen);show('ps',nE&&(ST==='pause'||(NET.ov&&uiPlay()))&&!cfgOpen);show('end',nE&&ST==='mend'&&!cfgOpen);
  show('hud',inG&&nE);show('ctl',(uiPlay()||EDIT)&&!cfgOpen&&!NET.ov);$('bFL').classList.toggle('hide',!S.fireL&&!EDIT);layApply()}
 /* ----- ajuste de posição e tamanho dos botões ----- */
 const LAYIDS=['bF','bFL','bJ','bA','bR','bRL','bRN','bSL','bIN','bP'];let edSel='',edDrag=null;
@@ -2346,7 +2381,7 @@ function matchEnd(){
 function toMenu(){if(NET.on||NET.mode)netLeave();ST='menu';hudReset();if(EXTRA.length)syncTeams(0);runTog=false;cfgOpen=false;recOpen=false;arOpen=false;GRN.length=0;inputReset();useMap(0);fxClear();setUI();menuLabels();try{document.exitPointerLock()}catch(e){}}
 function pauseGame(){if(NET.on){if(uiPlay()&&!NET.ov){NET.ov=1;inputReset();setUI()}return}if(!uiPlay())return;PST=ST;ST='pause';inputReset();setUI();try{document.exitPointerLock()}catch(e){}}
 function resumeGame(){if(NET.ov){NET.ov=0;setUI();return}if(ST!=='pause')return;ST=PST;setUI()}
-window.__back=function(){if(olOpen&&ST==='menu'){$('oB').click();return true}if(NET.ov){resumeGame();return true}if(arOpen){arOpen=false;setUI();return true}if(cfgOpen){closeCfg();return true}if(recOpen){recOpen=false;setUI();return true}if(ST==='menu')return false;if(ST==='pause'){resumeGame();return true}if(ST==='mend'){toMenu();return true}if(uiPlay()){pauseGame();return true}return false};
+window.__back=function(){if(admOpen){admOpen=false;admIn='';admSt=0;setUI();menuLabels();return true}if(olOpen&&ST==='menu'){$('oB').click();return true}if(NET.ov){resumeGame();return true}if(arOpen){arOpen=false;setUI();return true}if(cfgOpen){closeCfg();return true}if(recOpen){recOpen=false;setUI();return true}if(ST==='menu')return false;if(ST==='pause'){resumeGame();return true}if(ST==='mend'){toMenu();return true}if(uiPlay()){pauseGame();return true}return false};
 /* ----- simulação ----- */
 function sim(dt){
  pryUpdate(dt);hscUpdate(dt);clsUpdate(dt);dt*=TSC;
@@ -2474,7 +2509,7 @@ function uiInit(){
   if(c==='sens-')S.sens=Math.max(1,S.sens-1);else if(c==='sens+')S.sens=Math.min(10,S.sens+1);else if(c==='vol-')S.vol=Math.max(0,S.vol-1);else if(c==='vol+')S.vol=Math.min(10,S.vol+1);
   else if(c==='q'){S.q=(S.q+1)%5;QA=S.q}else if(c==='aq'){S.aq^=1;QA=S.q}else if(c==='bl'){S.bl^=1}else if(c==='fps'){S.fps^=1;fpsE=S.fps?$('fps'):null;show('fps',!!S.fps)}else if(c==='edit'){edStart();return}else if(c==='assist')S.assist^=1;else if(c==='fireL')S.fireL^=1;else if(c==='vib')S.vib^=1;else if(c==='more'){show('cf1',false);show('cf2',true);cfg2Labels();return}else if(c==='less'){show('cf1',true);show('cf2',false);return}else if(cfg2Click(c)){sSave();return}
   audioVol();cfgLabels();setUI()});
- edInit();pfInit();on('pCont',resumeGame);on('pCfg',openCfg);on('pQuit',toMenu);
+ edInit();pfInit();admInit();on('pCont',resumeGame);on('pCfg',openCfg);on('pQuit',toMenu);
  on('eAg',()=>{if(NET.on)netRematch();else startMatch()});on('eMn',toMenu);netUIInit()}
 /* ----- laço principal ----- */
 let tPrev=0,perf=0,perfN=0,perfT=0,fpsE=null,fpsAcc=0,fpsN=0,T0=0;
