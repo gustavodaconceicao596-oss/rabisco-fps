@@ -278,7 +278,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.9</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.10</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -894,7 +894,7 @@ WP[10].n='M249 SAW';WP[10].sn_='M249';WP[11].n='M14';WP[11].sn_='M14';WP[12].n='
 WP[0].ds='AK-47: rajada estável em qualquer distância';WP[1].ds='Thompson com tambor de 36: cadência altíssima, forte de perto';WP[2].ds='Remington 870: letal de perto, o dano cai rápido com a distância';WP[3].ds='Remington 700 com luneta: um tiro forte, precisa de mira';WP[4].ds='Colt Python .357: poucos tiros, muito dano';WP[5].ds='Ka-Bar: rápida; pelas costas dá dano dobrado';
 WP[10].ds='M249: 80 balas e dano estável; lenta, recarga longa e a mira balança';WP[11].ds='M14 semiautomática: 3 tiros no corpo matam. Ótima de longe, com mira holográfica';WP[13].ds='Glock 17 com silenciador: sem clarão e quase sem som, os bots não ouvem onde você está';
 WP[1].fs=.9;WP[2].fs=1.8;WP[2].fl=.07;WP[3].fs=1.6;WP[3].fl=.07;WP[4].fs=1.5;WP[4].fl=.06;WP[6].fs=1.5;WP[6].fl=.06;WP[10].fs=1.15;WP[11].fs=1.35;WP[11].fl=.06;
-const CATS=[[0,2,3,10,11],[6,1,4,13],[5,7,12,14,15,16,17],[8,9]],CATN=['PRIMÁRIA','SECUNDÁRIA','CORPO A CORPO','UTILITÁRIO'];
+const CATS=[[0,2,3,10,11],[6,1,4,13],[5,7,12],[8,9]],CATN=['PRIMÁRIA','SECUNDÁRIA','CORPO A CORPO','UTILITÁRIO'];
 const NOLD=6,GV=16,GU=1.6,GG=18,GFUSE=1.7,GR=4.6,MEDT=1.6,MEDHP=55;
 WP[0].cue=WP[1].cue=[[.3,'magout'],[.62,'magin'],[.8,'bolt','e']];
 WP[2].cue=[[.17,'shell'],[.28,'shell'],[.39,'shell'],[.5,'shell'],[.61,'shell'],[.72,'shell'],[.88,'pump']];WP[2].pcue=[.3,'pump'];
@@ -2891,7 +2891,7 @@ function admOk(){
  if(admIn.length<4){toast('Mínimo de 4 números');sfx('empty');return}
  if(admMode==='in'){if(admHash(admIn)===S.ap){admSt=2;sfx('win')}else{toast('Senha errada');sfx('empty')}admIn=''}
  else if(admSt===0){admTmp=admIn;admIn='';admSt=1}
- else if(admIn===admTmp){S.ap=admHash(admIn);sSave();admSt=2;admIn='';toast('Senha criada');sfx('win')}
+ else if(admIn===admTmp){S.ap=admHash(admIn);abGate();sSave();admSt=2;admIn='';toast('Senha criada');sfx('win')}
  else{toast('Não conferiu, tente de novo');sfx('empty');admSt=0;admIn='';admTmp=''}
  admRender()}
 function admMax(){
@@ -4758,6 +4758,10 @@ WP.push(
  {id:'ab4',n:'EXPANSÃO DE DOMÍNIO',sn_:'DOMÍNIO',vm:'ab',ab:'domain',melee:1,dmg:9,hs:1,rate:28,auto:0,mag:0,spd:1.05,ideal:12,rng:36,amin:4,back:1,sfx:'abx',cc:[.55,.25,.95],ch:1.1,
   ds:'Prende o inimigo por 4 s: fica parado, sem atirar, e leva dano o tempo todo'}
 );
+/* opção que junta os 4 poderes (slots 1-4, sem armas); só entra na lista com o ADM liberado */
+WP.push(Object.assign({},WP[14],{id:'pw',n:'4 PODERES',sn_:'PODERES',combo:1,ds:'Azul, Vermelho, Roxo e Expansão juntos nos slots 1 a 4, no lugar das armas'}));
+const ABX=[14,15,16,17,18];
+function abGate(){const on=!!S.ap,c=CATS[2];for(const i of ABX){const k=c.indexOf(i);if(on&&k<0)c.push(i);else if(!on&&k>=0)c.splice(k,1)}const n=c.length;S.l2=(((S.l2|0)%n)+n)%n}
 const ABK={blue:{v:23,R:1.05,life:.95,col:[.3,.62,1]},red:{v:29,R:.95,life:.8,col:[1,.2,.16]},purple:{v:34,R:1.35,life:1.75,col:[.74,.3,1]}};
 const AB={pr:[],dom:null,map:null,rebT:0,dirty:0,t:0,fl:[],er:[],au:0};let ABD=null;
 /* modelo vazio (a "arma" é só a mão com a esfera); usa a pose da faca */
@@ -4932,7 +4936,8 @@ function abAura(){const on=S.sk===SKFE&&PL.alive&&(ST==='fight'||ST==='count')?1
   if(want===2){const am0=a.slot===0?a.ammo:a.am[0];return am0>0?0:1}
   return want}}
 /* bots sorteiam as técnicas só de vez em quando */
-{const _sl=setLoadout;setLoadout=function(a,lo){if(!AB.keep&&a!==PL&&!a.human&&lo[2]>=14&&rnd()>.5){lo=lo.slice();lo[2]=[5,7,12][(rnd()*3)|0]}return _sl(a,lo)}}
+{const _sl=setLoadout;setLoadout=function(a,lo){if(lo[2]===18)lo=a===PL?[14,15,16,17]:[lo[0],lo[1],14+((rnd()*4)|0),lo[3]];
+ else if(!AB.keep&&a!==PL&&!a.human&&lo[2]>=14&&rnd()>.5){lo=lo.slice();lo[2]=[5,7,12][(rnd()*3)|0]}return _sl(a,lo)}}
 
 /* ---------- rede: o outro lado só desenha e aplica o empurrão em si mesmo ---------- */
 function netAbRx(m){
@@ -5249,7 +5254,7 @@ function frame(ts){requestAnimationFrame(frame);let dt=(ts-tPrev)/1000;tPrev=ts;
  if(fpsE){fpsAcc+=dt;fpsN++;if(fpsAcc>.5){fpsE.textContent=Math.round(fpsN/fpsAcc)+' fps q'+QA;fpsAcc=0;fpsN=0}}}
 /* ----- início ----- */
 function boot(){
- sLoad();BASEFOV=S.fov*D2R;CAM.fov=BASEFOV;S.own=S.own|1;S.sk=clamp(S.sk|0,0,SKN.length-1);if(!((S.own>>S.sk)&1))S.sk=0;QA=S.q;S.mode=S.mode===1?1:0;for(let i=0;i<4;i++){const n=CATS[i].length;S['l'+i]=(((S['l'+i]|0)%n)+n)%n}
+ sLoad();abGate();BASEFOV=S.fov*D2R;CAM.fov=BASEFOV;S.own=S.own|1;S.sk=clamp(S.sk|0,0,SKN.length-1);if(!((S.own>>S.sk)&1))S.sk=0;QA=S.q;S.mode=S.mode===1?1:0;for(let i=0;i<4;i++){const n=CATS[i].length;S['l'+i]=(((S['l'+i]|0)%n)+n)%n}
  if(!glInit()){$('ld').innerHTML='SEU APARELHO NÃO SUPORTA WEBGL';return}
  inputInit();uiInit();ensureActors();useMap(0);menuLabels();cfgLabels();
  if(URLQ.has('fps')||S.fps){fpsE=$('fps');show('fps',true)}
@@ -5259,7 +5264,7 @@ function boot(){
  window.DBG={get st(){return ST},get scores(){return scores},get round(){return round},get PL(){return PL},get BOT(){return BOT},get MAP(){return MAP},get curW(){return curW},get roundT(){return roundT},get QA(){return QA},get CAM(){return CAM},
   SKFX,skFx,skKill,skBurst,skTick,skFinTick,skFinBurst,skImpact,skMuzzle,skGlow,get SKMZ(){return SKMZ},FXS,FXT,FXP,FXR,finTheme,FTHW,FINM,set QA(v){QA=v},
   finKScene,finKTrans,jkKind,jPose,finJScene,finJTrans,finJUpdate,finJInit,get JR(){return JR},get JX(){return JX},JLEN,JSL,jIy,finSScene,finSTrans,finSUpdate,finSCam,finSInit,finSClear,sdPose,sdFight,sdHero,sdEnemy,SDT,SDS,SDL,shdOk,sdSlow,get SM(){return SM},STH,STE,finLens,finBody,finKPose,finPreview,finKInit,finKUpdate,kSlow,katOk,FKFK,kHead,KB,KG,KM,KD,KT,finEnd,finStart,
-  AB,ABK,abCast,abCarve,abRebuild,abRestore,abUpdate,abReset,abSpawn,abDomain,netAbRx,abHud,ENT,EDEF,entInit,entClear,entUpdate,entHit,entKill,entExplode,entFree,ENS,navPatch,navBuild,aaApply,aaPick,wSens,AAP,get AAV(){return AAV},PHY,PHYN,phyRef,wkProbe,wallKick,mantle,knock,blastPush,grenActors,styleTags,GYR,gyrOri,gyrApply,gyrSet,MU,musMode,musStep,musTick,tutShow,tutClose,cfg3Click,audTick,FIN,finWant,finStart,finUpdate,admOn,admAim,admTapG,admCz,espOn,admAP,AIMFOV,chAdd,xpInfo,pfLabels,SKN,SKW,ACH,achCheck,rankOf,dailyBonus,hudKill,plKill,cfg2Click,applyCross,hurtActor,EXTRA,aliveN,teamHp,syncTeams,GMD,ggi,GGW,trainTick,CLS,HSC,FXB,FXG,fxBlood,hscStart,camBasis,rayActor,start:startMatch,pause:pauseGame,resume:resumeGame,toMenu,sim,WP,MAPDEFS,newMap,getMap,useMap,setMap,navFlow,navDir,los,rayWorld,groundAt,mkAI,aiThink,actorTick,revive,giveWeapon,hurtActor,shoot,PRY,pryUpdate,pryReset,get TSC(){return TSC},RAG,setLoadout,switchSlot,GRN,CATS,grenadeUpdate,explode,fxBoom,ACT,S,get IN(){return IN},BOT_AI:()=>BOT.ai,nextRound,endRound,tick:(dt)=>{if(uiPlay())sim(dt)},HI,fxClear,NN,NO,get nvW(){return nvW},get nvH(){return nvH},mkActor,net:window.DBG_NET,netTick,setAuto:(on)=>{PL.ai=on?mkAI(1):null}};
+  AB,ABK,abGate,myLo,arLabels,abCast,abCarve,abRebuild,abRestore,abUpdate,abReset,abSpawn,abDomain,netAbRx,abHud,ENT,EDEF,entInit,entClear,entUpdate,entHit,entKill,entExplode,entFree,ENS,navPatch,navBuild,aaApply,aaPick,wSens,AAP,get AAV(){return AAV},PHY,PHYN,phyRef,wkProbe,wallKick,mantle,knock,blastPush,grenActors,styleTags,GYR,gyrOri,gyrApply,gyrSet,MU,musMode,musStep,musTick,tutShow,tutClose,cfg3Click,audTick,FIN,finWant,finStart,finUpdate,admOn,admAim,admTapG,admCz,espOn,admAP,AIMFOV,chAdd,xpInfo,pfLabels,SKN,SKW,ACH,achCheck,rankOf,dailyBonus,hudKill,plKill,cfg2Click,applyCross,hurtActor,EXTRA,aliveN,teamHp,syncTeams,GMD,ggi,GGW,trainTick,CLS,HSC,FXB,FXG,fxBlood,hscStart,camBasis,rayActor,start:startMatch,pause:pauseGame,resume:resumeGame,toMenu,sim,WP,MAPDEFS,newMap,getMap,useMap,setMap,navFlow,navDir,los,rayWorld,groundAt,mkAI,aiThink,actorTick,revive,giveWeapon,hurtActor,shoot,PRY,pryUpdate,pryReset,get TSC(){return TSC},RAG,setLoadout,switchSlot,GRN,CATS,grenadeUpdate,explode,fxBoom,ACT,S,get IN(){return IN},BOT_AI:()=>BOT.ai,nextRound,endRound,tick:(dt)=>{if(uiPlay())sim(dt)},HI,fxClear,NN,NO,get nvW(){return nvW},get nvH(){return nvH},mkActor,net:window.DBG_NET,netTick,setAuto:(on)=>{PL.ai=on?mkAI(1):null}};
  if(URLQ.has('auto')){S.map=clamp(parseInt(URLQ.get('map')||'0')||0,0,9);S.diff=clamp(parseInt(URLQ.get('diff')||'1'),0,2);S.rounds=parseInt(URLQ.get('rounds')||'3')||3;startMatch()}
  requestAnimationFrame(frame)}
 boot();
