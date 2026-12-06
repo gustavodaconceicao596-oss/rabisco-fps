@@ -192,6 +192,7 @@ html.lscp #rot{display:none}
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4vmin;margin-bottom:1.2vmin}
 .pad button{font:inherit;font-size:6.4vmin;padding:1.2vmin 0;color:#fff;background:#2a3f5c;border:.4vmin solid #0a1522;border-radius:1.2vmin;cursor:pointer}
 .pad button:active{background:#3b86e8}
+#aura{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 50%,rgba(40,120,255,0) 58%,rgba(60,150,255,.2) 86%,rgba(110,210,255,.4) 100%)}#aura.on{animation:aurp 2.6s ease-in-out infinite alternate}@keyframes aurp{from{opacity:.55}to{opacity:1}}
 #abov{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at 50% 50%,rgba(30,6,60,.08) 0,rgba(6,0,18,.55) 70%,rgba(2,0,8,.8) 100%)}#abov.on{opacity:1}#abov i{position:absolute;width:.7vmin;height:.7vmin;border-radius:50%;background:#e7d8ff;box-shadow:0 0 1.2vmin #b58cff;animation:abtw 1.6s infinite alternate}@keyframes abtw{from{opacity:.15}to{opacity:1}}
 #tst{position:fixed;left:50%;top:6vmin;transform:translateX(-50%);padding:1.6vmin 3vmin;background:rgba(20,30,45,.95);border:.5vmin solid #ffd84a;border-radius:1.6vmin;font-size:3.6vmin;z-index:30;pointer-events:none;text-align:center;max-width:calc(var(--W)*.90)}
 #png{position:fixed;left:4px;top:18px;font:11px monospace;color:#9fe;pointer-events:none;z-index:9}
@@ -277,7 +278,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.8</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.9</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -359,6 +360,7 @@ html.lscp #rot{display:none}
   <div class="cfg"><span>TIRO AUTOMÁTICO</span><span class="bt"><button data-a="cx" id="aCx"></button></span></div>
   <div class="cfg"><span>VER ATRÁS DA PAREDE</span><span class="bt"><button data-a="cw" id="aCw"></button></span></div>
   <div class="cfg"><span>PARRY AUTOMÁTICO</span><span class="bt"><button data-a="cp" id="aCp"></button></span></div>
+  <div class="cfg"><span>SKIN FEITICEIRO (ANIME)</span><span class="bt"><button data-a="fe" id="aFe"></button></span></div>
  </div><div class="r2"><button class="btn s" id="admAll">LIBERAR TUDO (MAX)</button><button class="btn s" id="admPw">TROCAR SENHA</button></div></div>
  <button class="btn g s" id="admBk" style="font-size:3.4vmin;padding:1.6vmin">VOLTAR</button>
 </div></div>
@@ -378,7 +380,7 @@ html.lscp #rot{display:none}
 </div></div>
 <div id="rot">GIRE O APARELHO<br>PARA O MODO PAISAGEM</div>
 <div id="ld">CARREGANDO…</div>
-<div id="fps" class="hide"></div><div id="png" class="hide"></div><div id="tst" class="hide"></div><div id="abov"></div>
+<div id="fps" class="hide"></div><div id="png" class="hide"></div><div id="tst" class="hide"></div><div id="abov"></div><div id="aura"></div>
 <script>
 'use strict';
 /* ===== núcleo: utilitários, matemática, ajustes, áudio ===== */
@@ -1588,8 +1590,22 @@ const OUTF=[{sh:[.84,.17,.15],pt:[.16,.16,.2],cap:[.12,.12,.14],vest:[.14,.14,.1
 const OUTP={sh:[.16,.42,.88],pt:[.12,.16,.3],cap:[.1,.14,.3],vest:[.1,.12,.2]};
 const SKN=[{n:'AZUL',p:0,o:OUTP},{n:'VERDE',p:60,o:{sh:[.27,.52,.22],pt:[.15,.2,.12],cap:[.12,.2,.1],vest:[.1,.15,.08]}},{n:'NINJA',p:100,o:{sh:[.1,.1,.13],pt:[.07,.07,.09],cap:[.05,.05,.07],vest:[.55,.07,.08]}},
  {n:'LARANJA',p:140,o:{sh:[.95,.5,.1],pt:[.22,.18,.14],cap:[.25,.14,.06],vest:[.2,.15,.1]}},{n:'ÁRTICO',p:150,o:{sh:[.86,.91,.96],pt:[.55,.6,.68],cap:[.7,.78,.88],vest:[.4,.5,.62]}},
- {n:'ROSA',p:200,o:{sh:[.95,.35,.7],pt:[.2,.14,.22],cap:[.3,.1,.25],vest:[.25,.1,.22]}},{n:'OURO',p:350,o:{sh:[.92,.72,.2],pt:[.3,.24,.1],cap:[.5,.38,.1],vest:[.6,.45,.1]}}];
+ {n:'ROSA',p:200,o:{sh:[.95,.35,.7],pt:[.2,.14,.22],cap:[.3,.1,.25],vest:[.25,.1,.22]}},{n:'OURO',p:350,o:{sh:[.92,.72,.2],pt:[.3,.24,.1],cap:[.5,.38,.1],vest:[.6,.45,.1]}},
+ {n:'FEITICEIRO',p:99999,adm:1,o:{sh:[.07,.09,.21],pt:[.05,.06,.13],cap:[.22,.52,.96],vest:[.09,.12,.3],hair:[.12,.14,.4],tip:[.5,.88,1],eye:[.6,.97,1]}}];
+const SKFE=SKN.findIndex(s=>s.adm);
 const OUTM=()=>(SKN[S.sk]||SKN[0]).o;
+/* cabeça estilo anime (caixas locais; origem no pescoço; frente = -z). Índices 0-8 seguem a ordem da cabeça padrão */
+function animeHead(out){const h=out.hair,t=out.tip,e=out.eye,hd=[h[0]*.75,h[1]*.75,h[2]*.8],L=[
+ [-.2,0,-.2,.2,.4,.2,SKIN,.1,1],[-.215,.27,-.215,.215,.44,.215,h,.2,1],[-.2,.3,-.235,.2,.41,-.2,h,.2,1],
+ [-.15,.15,-.218,-.04,.235,-.2,e,.1,0],[-.05,.06,-.215,.05,.08,-.2,[.5,.15,.1],.1,0],
+ [-.225,.1,-.215,-.19,.42,.215,hd,.2,1],[.19,.1,-.215,.225,.42,.215,hd,.2,1],[-.22,0,.1,.22,.43,.225,hd,.2,1],[-.06,.44,-.2,.06,.7,-.06,h,.25,1],
+ [.04,.15,-.218,.15,.235,-.2,e,.1,0],
+ [-.2,.44,-.2,-.1,.6,-.1,h,.25,1],[.1,.44,-.2,.2,.6,-.1,h,.25,1],[-.2,.44,-.04,-.08,.66,.08,h,.25,1],[.02,.44,-.02,.14,.72,.1,h,.25,1],[-.14,.44,.1,0,.62,.22,h,.25,1],[.06,.44,.1,.2,.64,.22,h,.25,1],
+ [-.2,.2,-.236,-.15,.32,-.2,h,.2,1],[.15,.2,-.236,.2,.32,-.2,h,.2,1],[-.04,.24,-.236,.04,.32,-.2,h,.2,1]];
+ for(const s of[[-.06,.7,-.2,.06,-.06],[-.2,.6,-.2,-.1,-.1],[.1,.6,-.2,.2,-.1],[-.2,.66,-.04,-.08,.08],[.02,.72,-.02,.14,.1]])L.push([s[0]+.02,s[1],s[2]+.02,s[3]-.02,s[1]+.07,s[4]-.02,t,.4,1]);
+ return L}
+/* a mesma cabeça no quadro do boneco caído (x direita, y frente, z cima) */
+const rgHd=q=>[q[0],-q[5],q[1]-.24,q[3],-q[2],q[4]-.24,q[6],q[7]];
 function actorParts(a){
  const out=a.team===0?OUTM():OUTF[(a.outfit||0)%OUTF.length],P=[];
  const sk=a.slk||0;
@@ -1615,9 +1631,10 @@ function actorParts(a){
   add(A,-.3,.6,-.17,-.18,.7,.17,vs,.2);add(A,.18,.6,-.17,.3,.7,.17,vs,.2);add(A,-.33,.5,-.15,-.3,.62,.15,vl,.3);add(A,.3,.5,-.15,.33,.62,.15,vl,.3);
   add(A,-.31,.0,-.14,-.2,.13,-.04,dk,.3);add(A,.2,.0,-.14,.31,.13,-.04,dk,.3)}
  /* cabeça */
- {const A=aMul(AU,aT(0,.65,0));add(A,-.07,-.03,-.07,.07,.05,.07,SKIN,.1);add(A,-.2,0,-.2,.2,.4,.2,SKIN,.1);add(A,-.215,.27,-.215,.215,.43,.215,out.cap,.18);add(A,-.2,.3,-.34,.2,.345,-.2,out.cap,.18);
+ {const A=aMul(AU,aT(0,.65,0));add(A,-.07,-.03,-.07,.07,.05,.07,SKIN,.1);if(out.hair){for(const q of animeHead(out))add(A,q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],q[8])}else{add(A,-.2,0,-.2,.2,.4,.2,SKIN,.1);add(A,-.215,.27,-.215,.215,.43,.215,out.cap,.18);add(A,-.2,.3,-.34,.2,.345,-.2,out.cap,.18);
   add(A,-.17,.17,-.218,.17,.265,-.2,[.04,.04,.05],.9,0);add(A,-.09,.07,-.215,.09,.1,-.2,[.5,.15,.1],.1,0);
-  add(A,-.235,.1,-.07,-.2,.26,.1,bk,.4);add(A,.2,.1,-.07,.235,.26,.1,bk,.4);add(A,.2,.33,.1,.222,.62,.125,bk,.3);add(A,-.18,.43,-.18,.18,.45,.18,[out.cap[0]*.7,out.cap[1]*.7,out.cap[2]*.7],.2)}
+  add(A,-.235,.1,-.07,-.2,.26,.1,bk,.4);add(A,.2,.1,-.07,.235,.26,.1,bk,.4);add(A,.2,.33,.1,.222,.62,.125,bk,.3);add(A,-.18,.43,-.18,.18,.45,.18,[out.cap[0]*.7,out.cap[1]*.7,out.cap[2]*.7],.2)}}
+ if(out.tip)for(let i=0;i<6;i++){const an=T0*1.7+i*1.0472,yy=.15+((T0*.35+i*.37)%1)*1.6,r=.5+.08*Math.sin(T0*2+i),cx=Math.cos(an)*r,cz=Math.sin(an)*r;add(A0,cx-.03,yy,cz-.03,cx+.03,yy+.07,cz+.03,out.tip,.4,0)}
  if(a.w.id==='ka'){const Sb=aMul(AU,aMul(aT(-.33,.06,.04),aMul(aRx(-.5),aRz(.1))));add(Sb,-.028,-.66,-.034,.028,.04,.034,[.05,.05,.07],.4);add(Sb,-.036,-.05,-.04,.036,.0,.04,[.75,.7,.5],.6);add(Sb,-.03,-.7,-.036,.03,-.66,.036,[.7,.12,.1],.3);add(Sb,-.033,-.3,-.038,.033,-.26,.038,[.7,.12,.1],.2)}
  const p=a.pitch,aw=a.w;let swk=0;if(aw.melee&&a.swing<.3)swk=Math.sin(a.swing/.3*PI)*1.3;else if(aw.id==='gr'&&a.swing<.45){const q=a.swing/.45;swk=-1.5*(vph(q,0,.55)-vph(q,.6,1))}
  {const A=aMul(AU,aMul(aT(.32,.58,0),aRx(p-swk-lean)));add(A,-.095,-.095,-.3,.095,.095,0,out.sh,.08);add(A,-.085,-.085,-.52,.085,.085,-.3,SKIN,.1);add(A,-.1,-.1,-.12,.1,.1,-.06,vs,.25);
@@ -2391,7 +2408,7 @@ function ragParts(R){const P=R.p,out=R.out,L=[],V=(a,b)=>[b.x-a.x,b.y-a.y,b.z-a.
  const up=rgN(V(P[2],P[1])),len=Math.hypot(...V(P[2],P[1]));
  {const A=rgFrame(O(P[2]),up,rt);add(A,-.3,-.16,-.04,.3,.16,len+.12,out.sh,.08);add(A,-.27,.16,.04,.27,.2,len+.04,out.vest,.22);add(A,-.22,.2,len-.18,-.08,.23,len-.02,vb,.2);add(A,.08,.2,len-.18,.22,.23,len-.02,vb,.2);
    add(A,-.315,-.175,-.04,.315,.175,.08,[.13,.12,.1],.3)}
- {const hu=rgN(V(P[1],P[0])),A=rgFrame(O(P[0]),hu,rt);add(A,-.2,-.2,-.24,.2,.2,.16,SKIN,.1);add(A,-.215,-.215,.05,.215,.215,.2,out.cap,.18);add(A,-.2,.2,.05,.2,.34,.1,out.cap,.18);add(A,-.17,.2,-.02,.17,.215,.07,[.04,.04,.05],.9)}
+ {const hu=rgN(V(P[1],P[0])),A=rgFrame(O(P[0]),hu,rt);if(out.hair){for(const q of animeHead(out)){const m=rgHd(q);add(A,m[0],m[1],m[2],m[3],m[4],m[5],m[6],m[7])}}else{add(A,-.2,-.2,-.24,.2,.2,.16,SKIN,.1);add(A,-.215,-.215,.05,.215,.215,.2,out.cap,.18);add(A,-.2,.2,.05,.2,.34,.1,out.cap,.18);add(A,-.17,.2,-.02,.17,.215,.07,[.04,.04,.05],.9)}}
  for(const s of[[3,5],[4,6]]){const a=P[s[0]],b=P[s[1]],z=rgN(V(a,b)),l=Math.hypot(...V(a,b)),A=rgFrame(O(a),z,rt);add(A,-.095,-.095,-.07,.095,.095,l*.62,out.sh,.08);add(A,-.085,-.085,l*.62,.085,.085,l+.05,SKIN,.1)}
  for(const s of[[7,9,11],[8,10,12]]){const a=P[s[0]],k=P[s[1]],f=P[s[2]],z1=rgN(V(a,k)),l1=Math.hypot(...V(a,k)),A1=rgFrame(O(a),z1,rt),z2=rgN(V(k,f)),l2=Math.hypot(...V(k,f)),A2=rgFrame(O(k),z2,rt);
   add(A1,-.11,-.11,-.06,.11,.11,l1+.03,out.pt,.06);add(A2,-.105,-.105,-.03,.105,.105,l2*.8,out.pt,.06);add(A2,-.125,-.13,l2*.72,.125,.16,l2+.06,bt,.2)}
@@ -2914,7 +2931,7 @@ function finWant(w){
 function finArm(w){if(finWant(w)){FIN.arm=.8;FIN.aw=0;STT=99;return true}FIN.arm=0;return false}
 function finStop(){FIN.on=0;FIN.arm=0;FIN.fo=0;FIN.kat=0;FIN.shd=0;FIN.jk=0;FIN.pv=0;finRestore();finLensClear();finSClear()}
 /* cabeça (caixas locais; origem no pescoço) */
-function finHeadBoxes(out){const bk=[.06,.06,.07],cp=out.cap;return[
+function finHeadBoxes(out){if(out.hair)return animeHead(out);const bk=[.06,.06,.07],cp=out.cap;return[
  [-.2,0,-.2,.2,.4,.2,SKIN,.1],[-.215,.27,-.215,.215,.43,.215,cp,.18],[-.2,.3,-.34,.2,.345,-.2,cp,.18],
  [-.17,.17,-.218,.17,.265,-.2,[.04,.04,.05],.9],[-.09,.07,-.215,.09,.1,-.2,[.5,.15,.1],.1],
  [-.235,.1,-.07,-.2,.26,.1,bk,.4],[.2,.1,-.07,.235,.26,.1,bk,.4],[.2,.33,.1,.222,.62,.125,bk,.3],
@@ -3083,10 +3100,10 @@ function admTapG(){
  if(admTaps.length>=3){admTaps=[];if(!S.ap||NET.on||NET.mode||!uiPlay()||FIN.on)return;audioInit();pauseGame();admOpenUI()}}
 function admLabels(){const on=v=>v?'LIGADO':'DESLIGADO';
  $('aCa').textContent=on(S.ca);$('aCf').textContent=S.cf>=10?'TRAVA':S.cf;$('aCv').textContent=AIMFOV[S.cv]>=360?'TUDO':AIMFOV[S.cv]+'°';
- $('aCt').textContent=S.ct?'PEITO':'CABEÇA';$('aCm').textContent=S.cm?'AO ATIRAR':'SEMPRE';$('aCx').textContent=on(S.cx);$('aCw').textContent=on(S.cw);$('aCp').textContent=on(S.cp)}
+ $('aCt').textContent=S.ct?'PEITO':'CABEÇA';$('aCm').textContent=S.cm?'AO ATIRAR':'SEMPRE';$('aCx').textContent=on(S.cx);$('aCw').textContent=on(S.cw);$('aCp').textContent=on(S.cp);$('aFe').textContent=S.sk===SKFE?'EQUIPADA':'EQUIPAR'}
 function admCz(c){
  if(c==='ca')S.ca^=1;else if(c==='cf-')S.cf=Math.max(1,S.cf-1);else if(c==='cf+')S.cf=Math.min(10,S.cf+1);else if(c==='cv-')S.cv=Math.max(0,S.cv-1);else if(c==='cv+')S.cv=Math.min(AIMFOV.length-1,S.cv+1);
- else if(c==='ct')S.ct^=1;else if(c==='cm')S.cm^=1;else if(c==='cx')S.cx^=1;else if(c==='cw')S.cw^=1;else if(c==='cp')S.cp^=1;else return;
+ else if(c==='ct')S.ct^=1;else if(c==='cm')S.cm^=1;else if(c==='cx')S.cx^=1;else if(c==='cw')S.cw^=1;else if(c==='cp')S.cp^=1;else if(c==='fe'){S.own|=1<<SKFE;S.sk=S.sk===SKFE?0:SKFE}else return;
  sSave();admLabels()}
 /* aimbot: gira a mira para a cabeça (ou peito) do inimigo visível mais perto do centro da tela */
 let ADML=0;
@@ -4011,7 +4028,7 @@ const SDSK=[.97,.8,.3];
 function sdHeroHead(buf,o,P){
  const H=P.H,d=P.hd,HM=H.HM,hb=finHeadBoxes(SKN[FIN.sk].o),jo=d.jo,jw=d.jw,ew=d.ew,sk=SKIN;
  o=emitBox(buf,o,HM,-.2,.12,-.2,.2,.4,.2,sk[0],sk[1],sk[2],hb[0][7],false);
- for(const i of[1,2,5,6,7,8]){const q=hb[i];o=emitBox(buf,o,HM,q[0],q[1],q[2],q[3],q[4],q[5],q[6][0],q[6][1],q[6][2],q[7],false)}
+ for(const i of[1,2,5,6,7,8].concat(hb.slice(9).map((_,k)=>k+9))){const q=hb[i];o=emitBox(buf,o,HM,q[0],q[1],q[2],q[3],q[4],q[5],q[6][0],q[6][1],q[6][2],q[7],false)}
  const ec=lerp(.04,1,ew),eb=lerp(.05,1,ew);
  o=emitBox(buf,o,HM,-.17,.17,-.218,-.03,.265,-.2,ec,ec,eb,.9,false);
  o=emitBox(buf,o,HM,.03,.17,-.218,.17,.265,-.2,ec,ec,eb,.9,false);
@@ -4742,7 +4759,7 @@ WP.push(
   ds:'Prende o inimigo por 4 s: fica parado, sem atirar, e leva dano o tempo todo'}
 );
 const ABK={blue:{v:23,R:1.05,life:.95,col:[.3,.62,1]},red:{v:29,R:.95,life:.8,col:[1,.2,.16]},purple:{v:34,R:1.35,life:1.75,col:[.74,.3,1]}};
-const AB={pr:[],dom:null,map:null,rebT:0,dirty:0,t:0,fl:[],er:[]};let ABD=null;
+const AB={pr:[],dom:null,map:null,rebT:0,dirty:0,t:0,fl:[],er:[],au:0};let ABD=null;
 /* modelo vazio (a "arma" é só a mão com a esfera); usa a pose da faca */
 {const M=Object.assign({},GM.kn,{p:[],gp:[0,-.012,.02],mz:[0,.045,-.19]});GM.ab1=GM.ab2=GM.ab3=GM.ab4=M}
 
@@ -4894,6 +4911,9 @@ function abReset(){abStars();AB.pr.length=0;AB.fl.length=0;AB.dom=null;AB.dirty=
 {const _ei=entInit;entInit=function(){abReset();_ei()}}
 {const _sm=setMap;setMap=function(M){abRestore(false);AB.pr.length=0;AB.dom=null;AB.dirty=0;AB.er.length=0;const e=$('abov');if(e)e.className='';_sm(M)}}
 {const _gu=grenadeUpdate;grenadeUpdate=function(dt){_gu(dt);abUpdate(dt)}}
+/* aura azul do FEITICEIRO: borda de luz na tela enquanto a skin está equipada e a luta rola */
+function abAura(){const on=S.sk===SKFE&&PL.alive&&(ST==='fight'||ST==='count')?1:0;if(AB.au!==on){AB.au=on;const e=$('aura');if(e)e.className=on?'on':''}}
+{const _hu=hudUpdate;hudUpdate=function(dt){_hu(dt);abAura()}}
 {const _at=actorTick;actorTick=function(a,dt,inp,frozen){
   if(a.domT>0){if(a.alive){a.domT-=dt;frozen=true;if(a.pry>0)a.pry=0}else a.domT=0}
   const r=_at(a,dt,inp,frozen);
@@ -5188,7 +5208,7 @@ function pfLabels(){const x=xpInfo(),row=(a,b,c)=>'<div class="rec"'+(c?' style=
  if(pfTab===0)$('pfC').innerHTML=CHG.map((c,i)=>{const t=S['n'+i];return row(c.n+' · '+S['q'+i]+'/'+c.f(t),'+'+c.r(t))}).join('')+row('MAIOR SEQUÊNCIA DE ABATES',S.bs)+row('ABATES TOTAIS',S.kt);
  else if(pfTab===2)$('pfC').innerHTML=ACH.map((a,i)=>{const d=(S.ac>>i)&1;return row((d?'<span style="color:#7dff8f">':'<span>')+a.n+'</span> · '+a.d,d?'FEITA':'+30',!d)}).join('');
  else if(pfTab===3)$('pfC').innerHTML=WP.filter(w=>('wk_'+w.id) in S).map(w=>row(w.n+' · abates',S['wk_'+w.id])).join('');
- $('pfS').innerHTML='<div class="pfh">ROUPAS</div>'+SKN.map((s,i)=>{const own=(S.own>>i)&1;return '<button class="sk'+(S.sk===i?' on':'')+'" data-sk="'+i+'"><i style="background:rgb('+s.o.sh.map(v=>Math.round(v*255)).join(',')+')"></i>'+s.n+'<small>'+(S.sk===i?'EM USO':own?'USAR':s.p+' moedas')+'</small></button>'}).join('')+'<div class="pfh">SKINS DE ARMA</div>'+SKW.map((s,i)=>{const own=(S.wo>>i)&1;return '<button class="sk'+(S.ws===i?' on':'')+'" data-ws="'+i+'"><i style="background:'+s.c+'"></i>'+s.n+'<small>'+(S.ws===i?'EM USO':own?'USAR':s.p+' moedas')+'</small></button>'}).join('')}
+ $('pfS').innerHTML='<div class="pfh">ROUPAS</div>'+SKN.map((s,i)=>{const own=(S.own>>i)&1;if(s.adm&&!own)return '';return '<button class="sk'+(S.sk===i?' on':'')+'" data-sk="'+i+'"><i style="background:rgb('+s.o.sh.map(v=>Math.round(v*255)).join(',')+')"></i>'+s.n+'<small>'+(S.sk===i?'EM USO':own?'USAR':s.p+' moedas')+'</small></button>'}).join('')+'<div class="pfh">SKINS DE ARMA</div>'+SKW.map((s,i)=>{const own=(S.wo>>i)&1;return '<button class="sk'+(S.ws===i?' on':'')+'" data-ws="'+i+'"><i style="background:'+s.c+'"></i>'+s.n+'<small>'+(S.ws===i?'EM USO':own?'USAR':s.p+' moedas')+'</small></button>'}).join('')}
 function pfInit(){
  const on2=(id,fn)=>$(id).addEventListener('click',()=>{audioInit();sfx('click');fn()});on2('mPf',()=>{pfOpen=true;pfTab=0;pfLabels();setUI()});on2('pBk',()=>{pfOpen=false;sSave();setUI();menuLabels()});
  $('pfTb').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pt]');if(!b)return;audioInit();sfx('click');pfTab=+b.getAttribute('data-pt');pfLabels()});
