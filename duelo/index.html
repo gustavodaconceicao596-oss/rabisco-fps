@@ -192,8 +192,15 @@ html.lscp #rot{display:none}
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4vmin;margin-bottom:1.2vmin}
 .pad button{font:inherit;font-size:6.4vmin;padding:1.2vmin 0;color:#fff;background:#2a3f5c;border:.4vmin solid #0a1522;border-radius:1.2vmin;cursor:pointer}
 .pad button:active{background:#3b86e8}
-#aura{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 50%,rgba(40,120,255,0) 58%,rgba(60,150,255,.2) 86%,rgba(110,210,255,.4) 100%)}#aura.on{animation:aurp 2.6s ease-in-out infinite alternate}@keyframes aurp{from{opacity:.55}to{opacity:1}}
-#abov{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at 50% 50%,rgba(30,6,60,.08) 0,rgba(6,0,18,.55) 70%,rgba(2,0,8,.8) 100%)}#abov.on{opacity:1}#abov i{position:absolute;width:.7vmin;height:.7vmin;border-radius:50%;background:#e7d8ff;box-shadow:0 0 1.2vmin #b58cff;animation:abtw 1.6s infinite alternate}@keyframes abtw{from{opacity:.15}to{opacity:1}}
+#aura{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse at 50% 50%,rgba(40,120,255,0) 54%,rgba(35,105,255,.10) 72%,rgba(60,150,255,.28) 88%,rgba(145,220,255,.52) 100%)}#aura.on{animation:aurp 2.2s ease-in-out infinite alternate}
+#aura:before{content:"";position:absolute;inset:2.5%;border:1px solid rgba(130,205,255,.18);border-radius:48%;box-shadow:inset 0 0 3vmin rgba(65,145,255,.10),0 0 2vmin rgba(90,175,255,.12);animation:aurspin 12s linear infinite;animation-play-state:paused}#aura.on:before{animation-play-state:running}
+@keyframes aurp{from{opacity:.42}to{opacity:.92}}@keyframes aurspin{to{transform:rotate(360deg) scale(1.015)}}
+#abov{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;overflow:hidden;transition:opacity .45s;background:radial-gradient(ellipse at 50% 48%,rgba(86,35,145,.10) 0,rgba(28,8,65,.42) 38%,rgba(6,0,22,.82) 76%,rgba(1,0,9,.94) 100%)}#abov.on{opacity:1}
+#abov:before{content:"";position:absolute;inset:-35%;background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 7vmin,rgba(173,126,255,.10) 7.15vmin 7.35vmin,transparent 7.5vmin 13vmin);animation:abspace 24s linear infinite;animation-play-state:paused}#abov.on:before{animation-play-state:running;will-change:transform}
+#abov:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 18%,rgba(12,0,35,.12) 52%,rgba(0,0,0,.58) 100%),linear-gradient(115deg,transparent 38%,rgba(185,145,255,.07) 49%,transparent 60%);mix-blend-mode:screen}
+#abov i{position:absolute;width:.65vmin;height:.65vmin;border-radius:50%;background:#eee5ff;box-shadow:0 0 1.1vmin #b58cff;animation:abtw 1.6s infinite alternate}
+@keyframes abtw{from{opacity:.12;transform:scale(.65)}to{opacity:1;transform:scale(1.25)}}
+@keyframes abspace{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1.08)}}
 #tst{position:fixed;left:50%;top:6vmin;transform:translateX(-50%);padding:1.6vmin 3vmin;background:rgba(20,30,45,.95);border:.5vmin solid #ffd84a;border-radius:1.6vmin;font-size:3.6vmin;z-index:30;pointer-events:none;text-align:center;max-width:calc(var(--W)*.90)}
 #png{position:fixed;left:4px;top:18px;font:11px monospace;color:#9fe;pointer-events:none;z-index:9}
 #fps{position:fixed;left:4px;top:4px;font:11px monospace;color:#0f0;pointer-events:none;z-index:9}
@@ -278,7 +285,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.13</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.14</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -4931,7 +4938,7 @@ function abUpdate(dt){
  if(AB.dirty){AB.rebT-=dt;if(AB.rebT<=0){AB.rebT=.1;abRebuild()}}}
 function abHud(){const c=PL&&PL.abT?PL.abT[PL.w.id]:0;return PL&&PL.abCh?'...':c>0?c.toFixed(1)+'s':'PRONTO'}
 /* estrelas da tela do domínio */
-function abStars(){const e=$('abov');if(!e||e.children.length)return;for(let i=0;i<46;i++){const s=document.createElement('i');s.style.left=(rnd()*100)+'%';s.style.top=(rnd()*100)+'%';s.style.animationDelay=(rnd()*1.6)+'s';s.style.animationDuration=(.8+rnd()*1.6)+'s';e.appendChild(s)}}
+function abStars(){const e=$('abov');if(!e||e.children.length)return;const n=(typeof QA==='number'&&QA<2)?22:34;for(let i=0;i<n;i++){const s=document.createElement('i');s.style.left=(rnd()*100)+'%';s.style.top=(rnd()*100)+'%';s.style.animationDelay=(rnd()*1.6)+'s';s.style.animationDuration=(.9+rnd()*1.8)+'s';e.appendChild(s)}}
 /* início da rodada / troca de mapa */
 function abReset(){abStars();AB.pr.length=0;AB.fl.length=0;AB.rg.length=0;AB.dom=null;AB.dirty=0;const e=$('abov');if(e)e.className='';
  for(const a of ACT){a.abT={};a.abCh=null;a.abMv=null;a.domT=0}
