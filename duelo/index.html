@@ -238,7 +238,7 @@ html.lscp #rot{display:none}
  <div id="etag" class="hide"><div class="bar"><i id="etb"></i></div></div>
  <div id="mk"></div><canvas id="rdr" width="140" height="140"></canvas><div id="kf"></div><div id="xpp"></div><div id="stb"></div><div id="spl" class="hide"></div>
  <div id="pfl"></div><div id="cb1"></div><div id="cb2"></div><div id="pry"></div><div id="imp"></div><div id="imt"></div><div id="cls"><div class="clb"></div><div class="clx a"></div><div class="clx b"></div><div class="clt">キィィン!</div><div class="cls2">CLASH!</div></div><div id="hsf"></div><div id="hst"></div><div id="hurt"></div><div id="ind"><i></i></div>
- <div id="amm"><b id="am">30</b> <span id="am2">/ 30</span><div id="wn">AK-U</div></div>
+ <div id="amm"><b id="am">30</b> <span id="am2">/ 30</span><div id="wn">AK-47</div></div>
  <div id="hbar" class="hide"><i id="hbi"></i></div><div id="hbt" class="hide">CURANDO…</div>
  <div id="admB" class="hide"></div>
  <div id="bnr" class="hide"><div class="b1" id="b1"></div><div class="b2" id="b2"></div></div>
@@ -276,7 +276,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.6</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.7</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -431,25 +431,25 @@ function noise(dur,fq,q,vol,pan,delay,fq2){if(!AC||sfxN>14)return;const t=AC.cur
  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);let n=g;
  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);n=p}
  n.connect(AM);if(WET>0&&RB){const w=AC.createGain();w.gain.value=WET;n.connect(w);w.connect(RB)}s.start(t,Math.random()*.5);s.stop(t+dur+.02);sfxN++;s.onended=()=>{sfxN--}}
-const WETK={lm:.22,dm:.3,sp:.03,ha:0,ar:.2,smg:.14,sg:.34,sn:.5,rv:.3,hg:.28,boom:.5,clash:.3,parry:.28,head:.12};
+const WETK={lm:.24,dm:.34,sp:.03,ha:0,ar:.22,smg:.14,sg:.38,sn:.55,rv:.32,hg:.34,boom:.5,clash:.3,parry:.28,head:.12};
 function sfx(k,v,pan){if(!AC||S.vol<=0)return;WET=WETK[k]||0;v=(v==null?1:v);pan=pan||0;
  if(WET){if(k==='sg'||k==='sn'||k==='rv'||k==='hg')tone(75,32,.2,'sine',.34*v,pan);else if(k==='ar'||k==='smg')tone(85,40,.1,'sine',.18*v,pan);if(k!=='boom'&&k!=='clash'&&k!=='parry'&&k!=='head')noise(.025,9000,1,.3*v,pan,0,3500)}
  try{sfx0(k,v,pan)}finally{WET=0}}
 function sfx0(k,v,pan){if(!AC||S.vol<=0)return;v=(v==null?1:v);pan=pan||0;
  switch(k){
- case'ar':noise(.09,2600,.8,.55*v,pan,0,500);tone(160,55,.07,'square',.22*v,pan);break;
+ case'ar':noise(.045,5400,1,.5*v,pan,0,900);noise(.12,1900,.9,.46*v,pan,0,260);tone(150,48,.09,'sawtooth',.3*v,pan);break;
  case'pad':tone(180,760,.2,'square',.13*v,pan);noise(.14,1600,1,.14*v,pan,0,3000);break;
  case'tp':tone(300,1400,.28,'sine',.2*v,pan);tone(700,160,.34,'triangle',.1*v,pan,.05);break;
- case'smg':noise(.06,3200,.8,.42*v,pan,0,700);tone(220,80,.05,'square',.14*v,pan);break;
- case'lm':noise(.1,1900,.8,.62*v,pan,0,380);tone(120,42,.1,'square',.28*v,pan);break;
- case'dm':noise(.13,2300,.9,.6*v,pan,0,420);tone(140,48,.11,'square',.26*v,pan);tone(900,260,.05,'sawtooth',.06*v,pan);break;
- case'sp':noise(.05,5200,1,.2*v,pan,0,2200);tone(320,140,.04,'triangle',.08*v,pan);break;
+ case'smg':noise(.045,3800,1,.38*v,pan,0,700);noise(.1,1400,.9,.34*v,pan,0,220);tone(190,70,.07,'square',.2*v,pan);break;
+ case'lm':noise(.05,4300,1,.5*v,pan,0,800);noise(.13,1600,.9,.52*v,pan,0,200);tone(110,38,.12,'sawtooth',.34*v,pan);break;
+ case'dm':noise(.06,4800,1,.55*v,pan,0,700);noise(.18,1600,.8,.56*v,pan,0,180);tone(120,40,.14,'sawtooth',.34*v,pan);break;
+ case'sp':noise(.07,2300,1,.2*v,pan,0,900);tone(260,120,.05,'triangle',.07*v,pan);tone(1700,800,.02,'square',.05*v,pan,.025);break;
  case'ha':noise(.22,800,2,.4*v,pan,0,180);tone(70,38,.2,'sine',.36*v,pan);break;
- case'sg':noise(.28,1700,.8,.9*v,pan,0,200);tone(110,40,.2,'sawtooth',.35*v,pan);break;
- case'sn':noise(.5,3500,.9,.9*v,pan,0,150);tone(90,30,.35,'sawtooth',.4*v,pan);tone(1400,300,.05,'square',.12*v,pan);break;
- case'rv':noise(.2,2200,.9,.8*v,pan,0,250);tone(130,40,.16,'sawtooth',.34*v,pan);break;
+ case'sg':noise(.04,6200,1,.6*v,pan,0,1000);noise(.3,1500,.8,.9*v,pan,0,140);tone(95,32,.28,'sawtooth',.4*v,pan);break;
+ case'sn':noise(.035,7500,1,.7*v,pan,0,1500);noise(.55,2700,.9,.85*v,pan,0,110);tone(80,26,.4,'sawtooth',.45*v,pan);noise(.45,900,.8,.22*v,pan,.2,160);break;
+ case'rv':noise(.04,6200,1,.6*v,pan,0,1200);noise(.26,2100,.9,.8*v,pan,0,170);tone(135,38,.2,'sawtooth',.4*v,pan);break;
  case'kn':noise(.16,3000,2,.3*v,pan,0,600);break;
- case'hg':noise(.07,2900,.8,.5*v,pan,0,600);tone(190,70,.06,'square',.18*v,pan);break;
+ case'hg':noise(.04,6500,1,.6*v,pan,0,1200);noise(.3,2300,.9,.85*v,pan,0,160);tone(125,34,.22,'sawtooth',.42*v,pan);break;
  case'ka':noise(.22,4200,1.5,.32*v,pan,0,900);tone(2400,1500,.1,'sine',.05*v,pan);break;
  case'clash':noise(.16,6500,2.2,.8*v,pan,0,2200);tone(3300,3000,.9,'sine',.26*v,pan);tone(4900,4700,.7,'sine',.16*v,pan);tone(2200,2100,1.1,'triangle',.17*v,pan);tone(95,38,.5,'sine',.4*v,pan);tone(1500,300,.35,'sawtooth',.1*v,pan,.02);break;
  case'parry':noise(.1,7000,2,.7*v,pan,0,2500);tone(2700,2500,.55,'sine',.24*v,pan);tone(4100,3900,.4,'sine',.13*v,pan);tone(1800,1700,.7,'triangle',.15*v,pan);tone(130,45,.32,'sine',.34*v,pan);tone(1000,140,.5,'sine',.1*v,pan,.06);break;
@@ -477,15 +477,17 @@ function sfx0(k,v,pan){if(!AC||S.vol<=0)return;v=(v==null?1:v);pan=pan||0;
  case'rel':noise(.04,5000,2,.3*v,pan);break;
  case'roll':noise(.22,1400,1,.34*v,pan,0,300);tone(150,90,.18,'sine',.12*v,pan);break;
  case'dj':tone(280,760,.16,'sine',.16*v,pan);noise(.2,3200,1,.22*v,pan,.02,900);break;
- case'magout':noise(.05,1800,1,.32*v,pan);tone(300,200,.04,'square',.1*v,pan);break;
- case'magin':noise(.04,3200,2,.38*v,pan);tone(520,420,.04,'square',.12*v,pan);break;
- case'bolt':tone(700,300,.03,'square',.12*v,pan);noise(.06,3500,2,.3*v,pan,.05);break;
- case'bolt2':tone(500,250,.04,'square',.12*v,pan);break;
- case'shell':tone(1500,1000,.03,'square',.08*v,pan);noise(.03,4000,2,.16*v,pan);break;
- case'pump':noise(.08,1500,1.2,.4*v,pan);tone(200,120,.06,'square',.15*v,pan,.1);noise(.05,2500,2,.3*v,pan,.12);break;
- case'cylout':tone(900,500,.04,'square',.1*v,pan);noise(.05,2500,1,.3*v,pan);break;
- case'cylin':tone(700,600,.04,'square',.12*v,pan);noise(.04,3500,2,.3*v,pan);break;
- case'spin':noise(.18,3000,3,.15*v,pan,0,1500);break;
+ case'magout':noise(.012,5200,3,.3*v,pan);noise(.07,2300,1.2,.18*v,pan,.015,900);tone(420,260,.04,'square',.08*v,pan,.01);break;
+ case'magin':tone(190,90,.05,'triangle',.3*v,pan);noise(.05,3000,2,.34*v,pan,0,900);tone(1300,700,.015,'square',.1*v,pan,.045);break;
+ case'bolt':noise(.04,3600,2,.28*v,pan);tone(620,300,.03,'square',.12*v,pan);noise(.06,2800,2,.4*v,pan,.1,900);tone(420,180,.05,'square',.18*v,pan,.1);break;
+ case'slrel':noise(.03,4200,2,.38*v,pan);tone(560,200,.05,'square',.2*v,pan);tone(160,80,.05,'triangle',.18*v,pan,.01);break;
+ case'lid':noise(.035,3000,2,.3*v,pan);tone(320,160,.06,'square',.16*v,pan);tone(1500,900,.015,'square',.06*v,pan,.03);break;
+ case'bolt2':tone(500,250,.04,'square',.14*v,pan);noise(.05,3000,2,.3*v,pan,.01,900);break;
+ case'shell':tone(1500,1000,.03,'square',.07*v,pan);noise(.04,3500,2,.18*v,pan);tone(260,150,.03,'triangle',.1*v,pan,.02);break;
+ case'pump':noise(.08,1700,1.2,.4*v,pan,0,700);tone(180,100,.06,'square',.15*v,pan,.1);noise(.06,2600,2,.34*v,pan,.12,900);tone(1100,500,.02,'square',.07*v,pan,.13);break;
+ case'cylout':tone(900,500,.04,'square',.1*v,pan);noise(.05,2500,1,.3*v,pan);tone(300,200,.06,'triangle',.1*v,pan,.04);break;
+ case'cylin':tone(700,600,.04,'square',.12*v,pan);noise(.04,3500,2,.3*v,pan);tone(240,140,.05,'triangle',.16*v,pan,.03);break;
+ case'spin':noise(.2,3200,3,.15*v,pan,0,1400);tone(1900,1500,.03,'square',.04*v,pan,.05);tone(1900,1500,.03,'square',.04*v,pan,.1);tone(1900,1500,.03,'square',.04*v,pan,.15);break;
  case'break':noise(.35,1400,.8,.5*v,pan,0,200);tone(160,60,.2,'square',.18*v,pan);break;
  case'rel2':noise(.05,2500,2,.4*v,pan);break;
  case'empty':noise(.03,6000,2,.3,pan);break;
@@ -877,12 +879,18 @@ WP[10].sn_='METRAL.';WP[11].sn_='DMR';WP[12].sn_='MARTELO';WP[13].sn_='SILENC.';
 WP[10].ds='80 balas e dano estável; lenta, recarga longa e a mira balança';WP[11].ds='Semiautomática: 3 tiros no corpo matam. Ótima de longe, com mira vermelha';WP[12].ds='2 golpes matam e joga o inimigo pra trás. Pelas costas mata na hora';WP[13].ds='Sem clarão e quase sem som: os bots não ouvem onde você está';
 WP[0].sn_='AK-U';WP[1].n='THOMPSON';WP[1].sn_='TOMMY';WP[2].sn_='ESCOP.';WP[3].sn_='SNIPER';WP[4].sn_='REVÓL.';WP[5].sn_='FACA';WP[6].sn_='DEAGLE';WP[7].sn_='KATANA';WP[8].sn_='GRANADA';WP[9].sn_='MEDKIT';
 WP[0].ds='Fuzil compacto: rajada estável em qualquer distância';WP[1].ds='Tambor de 36 balas, cadência altíssima, forte de perto';WP[2].ds='Forte só bem de perto: o dano cai rápido com a distância';WP[3].ds='Um tiro forte, precisa de mira';WP[4].ds='Poucos tiros, muito dano';WP[5].ds='Rápida; pelas costas dá dano dobrado';WP[6].ds='Pesada: dano alto, 9 tiros';WP[7].ds='Golpe forte • PARRY: bata na hora do tiro e a bala volta';WP[8].ds='Explode em 1,7 s • dano em área';WP[9].ds='Recupera 55 de vida em 1,6 s';
+/* v11.7: nomes reais */
+WP[0].n='AK-47';WP[0].sn_='AK-47';WP[2].n='REMINGTON 870';WP[2].sn_='R-870';WP[3].n='REMINGTON 700';WP[3].sn_='R-700';WP[4].n='COLT PYTHON';WP[4].sn_='PYTHON';WP[5].n='KA-BAR';WP[5].sn_='KA-BAR';
+WP[10].n='M249 SAW';WP[10].sn_='M249';WP[11].n='M14';WP[11].sn_='M14';WP[12].n='MARRETA';WP[12].sn_='MARRETA';WP[13].n='GLOCK 17 SIL.';WP[13].sn_='GLOCK';
+WP[0].ds='AK-47: rajada estável em qualquer distância';WP[1].ds='Thompson com tambor de 36: cadência altíssima, forte de perto';WP[2].ds='Remington 870: letal de perto, o dano cai rápido com a distância';WP[3].ds='Remington 700 com luneta: um tiro forte, precisa de mira';WP[4].ds='Colt Python .357: poucos tiros, muito dano';WP[5].ds='Ka-Bar: rápida; pelas costas dá dano dobrado';
+WP[10].ds='M249: 80 balas e dano estável; lenta, recarga longa e a mira balança';WP[11].ds='M14 semiautomática: 3 tiros no corpo matam. Ótima de longe, com mira holográfica';WP[13].ds='Glock 17 com silenciador: sem clarão e quase sem som, os bots não ouvem onde você está';
+WP[1].fs=.9;WP[2].fs=1.8;WP[2].fl=.07;WP[3].fs=1.6;WP[3].fl=.07;WP[4].fs=1.5;WP[4].fl=.06;WP[6].fs=1.5;WP[6].fl=.06;WP[10].fs=1.15;WP[11].fs=1.35;WP[11].fl=.06;
 const CATS=[[0,2,3,10,11],[6,1,4,13],[5,7,12],[8,9]],CATN=['PRIMÁRIA','SECUNDÁRIA','CORPO A CORPO','UTILITÁRIO'];
 const NOLD=6,GV=16,GU=1.6,GG=18,GFUSE=1.7,GR=4.6,MEDT=1.6,MEDHP=55;
-WP[0].cue=WP[1].cue=[[.3,'magout'],[.62,'magin'],[.8,'bolt']];
+WP[0].cue=WP[1].cue=[[.3,'magout'],[.62,'magin'],[.8,'bolt','e']];
 WP[2].cue=[[.17,'shell'],[.28,'shell'],[.39,'shell'],[.5,'shell'],[.61,'shell'],[.72,'shell'],[.88,'pump']];WP[2].pcue=[.3,'pump'];
 WP[3].cue=[[.3,'magout'],[.62,'magin'],[.8,'bolt'],[.9,'bolt2']];WP[3].pcue=[.45,'bolt'];
-WP[6].cue=[[.3,'magout'],[.62,'magin'],[.82,'bolt']];WP[13].cue=[[.3,'magout'],[.62,'magin'],[.82,'bolt']];WP[10].cue=[[.12,'magout'],[.4,'magout'],[.72,'magin'],[.88,'bolt']];WP[11].cue=[[.3,'magout'],[.62,'magin'],[.8,'bolt']];
+WP[6].cue=[[.3,'magout'],[.62,'magin'],[.86,'slrel','e']];WP[13].cue=[[.3,'magout'],[.62,'magin'],[.86,'slrel','e']];WP[10].cue=[[.04,'lid'],[.12,'magout'],[.4,'magout'],[.72,'magin'],[.86,'lid'],[.9,'bolt','e']];WP[11].cue=[[.3,'magout'],[.62,'magin'],[.86,'slrel','e']];
 WP[4].cue=[[.12,'cylout'],[.3,'shell'],[.48,'shell'],[.58,'shell'],[.68,'shell'],[.8,'cylin'],[.92,'spin']];
 let onHit=()=>{},onKill=()=>{};
 function mkActor(team){return{team,x:0,y:0,z:0,vx:0,vz:0,vy:0,yaw:0,pitch:0,hp:100,alive:true,gnd:true,coy:0,w:WP[0],ammo:30,cd:0,rel:0,bloom:0,ads:0,pf:false,
@@ -937,7 +945,7 @@ function shoot(a){
   else{const d=Math.min(tw,w.rng);if(p<3)tr(ex+dx*d,ey+dy*d,ez+dz*d,0);
    if(rb&&rb.ent&&tw<w.rng)entHit(rb.ent,w.dmg,a);
    if(tw<w.rng){fxSpark(ex+dx*tw,ey+dy*tw,ez+dz*tw,nx,ny,nz,0);if(SK&&p<3)skImpact(SK,ex+dx*tw,ey+dy*tw,ez+dz*tw,nx,ny,nz,0,p===0)}}}
- a.flash=w.sil?0:.05;a.smk=1;a.insp=0;a.fireT=0;if(w.pcue)a.pc=1;else if(w.id!=='rv')ejectCasing(a,0);if(!w.sil)fxFlash(a,mx,my,mz);if(SK&&!w.sil)skMuzzle(SK,mx,my,mz,B);
+ a.flash=w.sil?0:(w.fl||.05);a.smk=1;a.insp=0;a.fireT=0;if(w.pcue)a.pc=1;else if(w.id!=='rv')ejectCasing(a,0);if(!w.sil)fxFlash(a,mx,my,mz);if(SK&&!w.sil)skMuzzle(SK,mx,my,mz,B);
  sfx_(a,w.sfx,w.sil?.7:1);
  if(a.human){const k=w.kick*D2R*(.75+rnd()*.5);a.pitch+=k;a.recoil+=k;a.yaw+=(rnd()-.5)*w.kick*.4*D2R;vib(w.id==='sg'||w.id==='sn'?18:7)}
  a.bloom=Math.min(w.bmax||0,a.bloom+(w.bloom||0));
@@ -992,7 +1000,7 @@ function actorTick(a,dt,inp,frozen){
  if(a.gnd&&a.spd>1){a.wph+=a.spd*dt*1.9;a.stepD+=a.spd*dt;if(a.stepD>2.3){a.stepD=0;if(a.human)sfx('step',.5);else sndAt(a,'step',.8)}}
  const wantAds=!frozen&&!rolling&&!sliding&&inp.aim&&!w.melee&&!w.util&&a.rel<=0;a.ads+=((wantAds?1:0)-a.ads)*Math.min(1,dt*(w.scope?9:12));
  if(w.pcue&&a.pc&&a.fireT>=w.pcue[0]){a.pc=0;sfx_(a,w.pcue[1],.8);ejectCasing(a,w.id==='sg'?2:1)}
- if(a.rel>0){a.rel-=dt;const ph=1-a.rel/w.rel;if(w.cue)for(const c of w.cue)if(a.rp<c[0]&&ph>=c[0])sfx_(a,c[1],.7);a.rp=ph;if(a.rel<=0){a.rel=0;a.ammo=w.mag}}
+ if(a.rel>0){a.rel-=dt;const ph=1-a.rel/w.rel;if(w.cue)for(const c of w.cue)if(a.rp<c[0]&&ph>=c[0]&&!(c[2]==='e'&&a.ammo>0))sfx_(a,c[1],.7);a.rp=ph;if(a.rel<=0){a.rel=0;a.ammo=w.mag}}
  else if(!frozen&&!rolling&&!w.melee&&((inp.rel&&a.ammo<w.mag)||(inp.fire&&a.ammo<=0&&a.cd<=0)))startReload(a);
  const trig=w.auto?inp.fire:(inp.fire&&!a.pf);a.pf=inp.fire;
  if(w.util)utilTick(a,dt,trig,frozen,rolling);
@@ -1547,7 +1555,7 @@ function fxBoom(x,y,z){
  fxRing(x,y,z,[1,.65,.25],3.4,.55);fxDust(x,y,z,10,3.8);
  if(PL){const d=Math.hypot(PL.x-x,PL.z-z);SHK=Math.max(SHK,clamp(1.15-d/20,0,1))}
  sfxPos('boom',x,z,1.25)}
-function fxFlash(a,x,y,z){if(!a.human)FXF.push({x,y,z,life:.05,s:.3,r:rnd()*TAU})}
+function fxFlash(a,x,y,z){if(!a.human)FXF.push({x,y,z,life:.05,s:.3*((a.w&&a.w.fs)||1),r:rnd()*TAU})}
 function fxCasing(x,y,z,vx,vy,vz,big){if(FXC.length>30)FXC.shift();FXC.push({x,y,z,vx,vy,vz,rx:rnd()*6,ry:rnd()*6,wx:(rnd()-.5)*30,wy:(rnd()-.5)*30,life:3,big:big||0,snd:0})}
 function fxUpdate(dt){skTick(dt);fxBloodUpdate(dt);ragUpdate(dt);for(let i=FXT.length-1;i>=0;i--){FXT[i].life-=dt;if(FXT[i].life<=0)FXT.splice(i,1)}
  for(let i=FXH.length-1;i>=0;i--){FXH[i].life-=dt;if(FXH[i].life<=0)FXH.splice(i,1)}
@@ -1729,7 +1737,7 @@ function render(cam,t){
   gl.uniform1f(UL.uGlow,0);
   {const sk=cam.own===PL?skFx():null;if(sk&&r.mz){const q=skWave(GB,0,B,r.mz,cam,t,sk,cam.own);if(q>0){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);
    gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}}}
-  if(r.mz&&cam.own.flash>0){const sk=cam.own===PL?skFx():null,q=flashStar(GB,0,r.mz,(.19+rnd()*.05)*(sk?1.25:1),rnd()*TAU,B,.85,sk?sk.c:null);
+  if(r.mz&&cam.own.flash>0){const sk=cam.own===PL?skFx():null,q=flashStar(GB,0,r.mz,(.19+rnd()*.05)*(sk?1.25:1)*(cam.own.w.fs||1),rnd()*TAU,B,.85,sk?sk.c:null);
    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);
    gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}}
  if(PP)postDraw();
@@ -1962,7 +1970,9 @@ function emitViewmodel(buf,o,a,B,ex,ey,ez,t,shade){
  let evCas=null;
  if(id==='ar'||id==='smg'||id==='sn'||id==='hg'){
   let sl=0,boltA=null;const sn=id==='sn';
+  const emp=a.ammo<=0,hold=emp&&(wid==='hg'||wid==='sp'||wid==='dm'||wid==='lm'),hv=(wid==='hg'||wid==='sp')?.055:.045;
   if(!sn)sl=(id==='hg'?.05:.03)*Math.exp(-fT*32);
+  if(hold&&rt<0&&fT>.04)sl=Math.max(sl,hv);
   if(sn&&rt<0&&fT>.3&&fT<.86){const b=boltT((fT-.3)/.56);boltA=b.A;const wg=vpu(fT,.3,.38,.78,.86);rh=vmix(M.gp,vap(b.A,M.bh),wg)}
   if(rt>=0){const t2=rt,tl=vpu(t2,0,.12,.86,1)*(id==='hg'?.55:1);rx-=.14*tl;rz+=.28*tl;px-=.09*tl;py+=.07*tl;pz-=.1*tl;
    const mg=M.mg,low=[mg[0]-.04,mg[1]-.36,mg[2]+.05],ch=M.ch||M.sp;let L;
@@ -1972,10 +1982,13 @@ function emitViewmodel(buf,o,a,B,ex,ey,ez,t,shade){
    else if(t2<.7)L=vmix(low,mg,vph(t2,.55,.7));
    else if(t2<.78)L=vadd(mg,[0,.014*Math.sin((t2-.7)/.08*PI),0]);
    else if(sn)L=vmix(mg,M.sp,vph(t2,.78,.88));
+   else if(!emp)L=vmix(mg,M.sp,vph(t2,.78,.92));
    else if(t2<.84)L=vmix(mg,ch,vph(t2,.78,.84));
-   else if(t2<.9){const u=vph(t2,.84,.87)-vph(t2,.87,.9);L=vadd(ch,[0,0,.07*u]);sl=.07*u}
+   else if(t2<.9){if(hold){L=ch;sl=hv*(1-vph(t2,.86,.875))}else{const u=vph(t2,.84,.87)-vph(t2,.87,.9);L=vadd(ch,[0,0,.07*u]);sl=.07*u}}
    else L=vmix(ch,M.sp,vph(t2,.9,1));
+   if(hold&&t2<.86)sl=hv;
    lh=L;
+   if(wid==='lm'){const u=vph(t2,.03,.14)-vph(t2,.84,.95);if(u>0)an.ha=aMul(aT(0,.074,-.2),aMul(aRx(-1.05*u),aT(0,-.074,.2)))}
    if((t2>=.3&&t2<.45)||(t2>=.55&&t2<.7))an.mag=aT(L[0]-mg[0],L[1]-mg[1],L[2]-mg[2]);else if(t2>=.45&&t2<.55)an.hid|=2;
    if(sn&&t2>=.78){const b=boltT((t2-.78)/.2);boltA=b.A;rh=vmix(M.gp,vap(b.A,M.bh),vpu(t2,.78,.82,.95,1))}}
   if(boltA)an.sl=boltA;else if(sl>0)an.sl=aT(0,0,sl)}
@@ -2035,6 +2048,295 @@ function emitViewmodel(buf,o,a,B,ex,ey,ez,t,shade){
  if(evCas){const cw=hp(evCas);for(let i=0;i<6;i++)fxCasing(cw[0],cw[1],cw[2],(rnd()-.5)*1.2,.5+rnd(),(rnd()-.5)*1.2,0)}
  S.rp=rt;
  return{o,mz:hp(M.mz)}}
+
+/* ===== v11.7: armas realistas (AK-47, Thompson, Remington 870/700, Colt Python, M249, M14, Glock) ===== */
+/* caixa por limites: largura, y0..y1, z0..z1 (centrada em x); WX = lado único; WM = par espelhado */
+const WB=(w,y0,y1,z0,z1,c,m,g,rx,ry,rz)=>GB_(0,(y0+y1)/2,(z0+z1)/2,w,y1-y0,z1-z0,c,m,g,rx,ry,rz);
+const WX=(x,w,y0,y1,z0,z1,c,m,g,rx,ry,rz)=>GB_(x,(y0+y1)/2,(z0+z1)/2,w,y1-y0,z1-z0,c,m,g,rx,ry,rz);
+const WM=(x,w,y0,y1,z0,z1,c,m,g)=>[WX(x,w,y0,y1,z0,z1,c,m,g),WX(-x,w,y0,y1,z0,z1,c,m,g)];
+/* carregador curvo por segmentos inclinados (topo em y0,z0; curva para a frente) */
+function wkCurve(x,w,d,y0,z0,angs,len,c,m,g,rib,cap){
+ const P=[];let y=y0,z=z0,a=0;
+ for(a of angs){const yc=y-Math.cos(a)*len/2,zc=z-Math.sin(a)*len/2;
+  P.push(GB_(x,yc,zc,w,len+.005,d,c,m,g,a));
+  if(rib)for(const s of[-1,1])P.push(GB_(x+s*(w/2+.0008),yc,zc,.0022,len*.9,d*.72,rib,.6,g,a));
+  y-=Math.cos(a)*len;z-=Math.sin(a)*len}
+ P.push(GB_(x,y-.002*Math.cos(a),z-.002*Math.sin(a),w+.004,.009,d+.004,cap||'#141517',.5,g,a));
+ return P}
+/* tambor/disco com eixo em x: n retângulos girados formam um polígono de 2n lados */
+const wkDisc=(x,y,z,R,w,n,c,m,g)=>Array.from({length:n},(_,k)=>GB_(x,y,z,w,2*R,2*R*Math.tan(PI/(2*n)),c,m,g,k*PI/n));
+
+/* ---------- AK-47: aço estampado, madeira nogueira, carregador curvo ---------- */
+GM.ar.p=[
+ WB(.05,-.04,.034,-.205,.095,'#25272b',.55),
+ WB(.048,.032,.064,-.222,.074,'#2c2e33',.5),
+ ...RIB(0,.0655,-.2,6,.045,.044,.004,.012,'#1a1b1e',0),
+ WB(.04,.03,.058,.07,.1,'#1c1d20',.6),WB(.036,.056,.07,.03,.1,'#17181a',.7),
+ WB(.054,-.03,.058,-.232,-.205,'#34373c',.7),
+ WB(.04,-.078,-.04,-.205,-.095,'#222427',.55),
+ WX(.0258,.0045,.002,.034,-.155,-.045,'#07080a',.1),
+ WX(.0275,.004,-.004,.016,-.175,-.02,'#5d6168',.85),WX(.0278,.005,.012,.027,-.045,-.018,'#7d828b',.9),
+ WX(.0262,.003,-.034,-.02,-.2,-.19,'#8b8f98',.85),
+ WB(.04,.046,.062,.06,.1,'#202225',.6),
+ /* cano, bloco de gás, mira */
+ GC_(0,.012,-.8,-.225,.0105,.0105,'#17181a',.85),
+ WB(.026,-.006,.032,-.628,-.57,'#2a2c30',.8),WB(.024,.032,.056,-.614,-.586,'#202225',.7),
+ WB(.008,.056,.103,-.605,-.595,'#0a0a0b',.5),...WM(.0125,.004,.056,.093,-.622,-.586,'#202225',.6),
+ GC_(0,.038,-.57,-.26,.0095,.0095,'#2d3035',.75),
+ WB(.034,.034,.062,-.266,-.226,'#24262a',.65),...WM(.0115,.006,.062,.103,-.256,-.238,'#16171a',.6),
+ WB(.012,.056,.066,-.253,-.241,'#8b8f98',.8),
+ WB(.012,-.024,-.005,-.618,-.598,'#2a2c30',.8),
+ GC_(0,-.026,-.625,-.5,.0045,.0045,'#a0a4ac',.9),WB(.012,-.034,-.018,-.628,-.62,'#202225',.7),
+ /* madeira */
+ WB(.047,.028,.058,-.5,-.255,'#5c3115',.18),WB(.034,.058,.065,-.48,-.275,'#6a3a1c',.18),
+ WB(.058,-.037,.03,-.5,-.225,'#5c3115',.18),WB(.05,-.047,-.037,-.48,-.255,'#47260c',.18),
+ WB(.064,-.04,.033,-.512,-.5,'#1e2023',.7),
+ ...RIB(0,-.0475,-.46,4,.05,.044,.004,.01,'#3e1f0a',0),
+ /* boca do cano */
+ GC_(0,.012,-.8,-.742,.0175,.0175,'#202225',.75),GC_(0,.012,-.742,-.73,.0135,.0135,'#2a2c30',.8),GC_(0,.012,-.8015,-.7995,.0105,.0105,'#000000',.9),
+ GB_(.0178,.012,-.77,.004,.012,.03,'#050505',.9),GB_(-.0178,.012,-.77,.004,.012,.03,'#050505',.9),
+ /* empunhadura e gatilho */
+ GB_(0,-.075,.034,.038,.07,.054,'#4a250e',.2,0,-.2),GB_(0,-.13,.058,.036,.07,.05,'#4a250e',.2,0,-.36),GB_(0,-.1645,.0705,.04,.008,.054,'#17181a',.5,0,-.36),
+ WB(.01,-.063,-.051,-.09,.012,'#202225',.4),WB(.01,-.063,-.025,-.101,-.089,'#202225',.4),WB(.008,-.043,-.012,-.045,-.035,'#050505',.6),
+ WB(.03,-.062,-.04,.01,.03,'#202225',.6),
+ /* carregador */
+ ...wkCurve(0,.036,.066,-.066,-.135,[.02,.13,.25,.37,.5],.05,'#232528',.55,1,'#3a3d42','#141517'),
+ /* ferrolho / alavanca de manejo */
+ WX(.031,.01,.036,.048,-.09,-.03,'#70757d',.9,2),GB_(.034,.042,-.097,.014,.022,.016,'#2a2c30',.7,2),
+ /* coronha de madeira */
+ WB(.044,-.028,.05,.09,.13,'#2a2c30',.7),
+ WB(.042,-.036,.04,.13,.2,'#5c3115',.18),WB(.043,-.042,.038,.2,.27,'#5c3115',.18),WB(.044,-.052,.034,.27,.34,'#5c3115',.18),
+ WB(.046,-.064,.03,.34,.41,'#5c3115',.18),WB(.048,-.08,.024,.41,.48,'#4e2810',.18),WB(.05,-.098,.016,.48,.55,'#4e2810',.18),
+ WB(.052,-.104,.018,.55,.562,'#17181a',.5),WB(.026,-.075,-.045,.5615,.564,'#3a3d42',.6)];
+GM.ar.mz=[0,.012,-.8];
+
+/* ---------- Thompson M1928: aletas, compensador, empunhadura vertical, tambor ---------- */
+GM.smg.p=[
+ WB(.058,-.0375,.0475,-.28,.08,'#2d3036',.55),WB(.05,.0475,.06,-.27,.07,'#272a30',.5),
+ WB(.01,.0597,.0612,-.19,-.05,'#030303',.1),
+ WB(.056,-.034,.046,.08,.125,'#232529',.55),
+ WX(.0295,.003,.0,.036,-.12,-.04,'#050505',.1),WX(.0302,.004,-.014,.004,.0,.05,'#8b8f98',.9),
+ WX(.0298,.003,.012,.03,-.255,-.2,'#6b7078',.7),
+ /* mira traseira */
+ WB(.034,.06,.068,.015,.065,'#2c2f36',.6),...WM(.011,.006,.068,.092,.025,.04,'#111214',.6),
+ /* cano com aletas e compensador Cutts */
+ GC_(0,.03,-.73,-.27,.0115,.0115,'#20232a',.8),...RIB(0,.03,-.7,15,.028,.042,.042,.012,'#181a1e'),
+ GC_(0,.03,-.83,-.73,.0165,.0165,'#111214',.8),GC_(0,.03,-.832,-.829,.011,.011,'#000000',.9),
+ WB(.012,.0455,.0485,-.815,-.745,'#000000',.9),WB(.012,.0455,.0485,-.825,-.82,'#000000',.9),
+ WB(.02,.0455,.056,-.812,-.772,'#202225',.7),WB(.008,.056,.091,-.797,-.787,'#0c0c0d',.5),
+ /* ferrolho (punho de manejo no topo) */
+ WB(.012,.06,.068,-.07,-.045,'#8b8f98',.9,2),WB(.024,.068,.082,-.072,-.043,'#17181a',.7,2),
+ /* madeira: guarda-mão e empunhadura vertical */
+ WB(.06,-.036,.022,-.5,-.255,'#5c3115',.18),WB(.05,-.046,-.036,-.48,-.275,'#47260c',.18),
+ WB(.062,-.038,.024,-.512,-.5,'#1e2023',.7),
+ GB_(0,-.075,-.36,.042,.092,.046,'#5c3115',.18,0,.06),GB_(0,-.123,-.372,.046,.008,.05,'#17181a',.5,0,.06),
+ GB_(0,-.06,-.386,.044,.004,.004,'#3e1f0a',.2),GB_(0,-.082,-.388,.044,.004,.004,'#3e1f0a',.2),GB_(0,-.104,-.39,.044,.004,.004,'#3e1f0a',.2),
+ /* gatilho e empunhadura */
+ GB_(0,-.1,.04,.038,.12,.052,'#5c3115',.2,0,-.3),GB_(0,-.1635,.0665,.04,.008,.054,'#17181a',.5,0,-.3),
+ WB(.01,-.063,-.051,-.1,.012,'#202225',.4),WB(.01,-.063,-.032,-.112,-.1,'#202225',.4),WB(.008,-.043,-.012,-.045,-.035,'#050505',.6),
+ /* tambor de 50 tiros */
+ ...wkDisc(0,-.125,-.115,.085,.044,6,'#2c2f35',.3,1),
+ ...wkDisc(.0235,-.125,-.115,.088,.004,6,'#454851',.35,1),...wkDisc(-.0235,-.125,-.115,.088,.004,6,'#454851',.35,1),
+ ...wkDisc(.0258,-.125,-.115,.03,.004,6,'#8a8e98',.6,1),...wkDisc(-.0258,-.125,-.115,.03,.004,6,'#8a8e98',.6,1),
+ WB(.036,-.05,-.02,-.14,-.09,'#232529',.55,1),
+ GB_(.0258,-.125,-.18,.004,.02,.008,'#202225',.6,1),GB_(.0258,-.125,-.05,.004,.02,.008,'#202225',.6,1),GB_(.0258,-.19,-.115,.004,.008,.02,'#202225',.6,1),GB_(.0258,-.06,-.115,.004,.008,.02,'#202225',.6,1),
+ /* coronha */
+ WB(.042,-.02,.044,.125,.25,'#5c3115',.18),WB(.044,-.034,.044,.25,.36,'#5c3115',.18),WB(.046,-.056,.042,.36,.46,'#4e2810',.18),WB(.048,-.086,.036,.46,.55,'#4e2810',.18),
+ WB(.05,-.09,.038,.55,.562,'#17181a',.5),GB_(.026,-.02,.2,.004,.016,.016,'#8b8f98',.8)];
+GM.smg.mz=[0,.03,-.83];
+
+/* ---------- Remington 870: ferrolho de bomba, trilho ventilado, coronha de nogueira ---------- */
+GM.sg.p=[
+ WB(.058,-.026,.064,-.2,.095,'#26282c',.6),WB(.046,.064,.074,-.05,.07,'#26282c',.6),
+ WX(.0295,.003,.012,.052,-.16,-.04,'#07080a',.1),WX(.0297,.002,.022,.042,-.125,-.08,'#9aa0a6',.85),
+ WX(.0296,.002,.058,.062,-.19,-.03,'#17181b',.6),
+ WB(.04,-.034,-.022,-.12,-.04,'#17181a',.5),
+ /* guarda-mato, gatilho e trava */
+ WB(.01,-.062,-.05,-.05,.062,'#26282c',.55),WB(.01,-.062,-.024,-.054,-.04,'#26282c',.55),WB(.008,-.046,-.016,-.015,.0,'#050505',.6),
+ WB(.046,-.047,-.038,-.025,.002,'#8a2a22',.4),
+ /* cano com trilho ventilado e massa de mira */
+ GC_(0,.04,-.89,-.19,.019,.019,'#1c1e22',.85),GC_(0,.04,-.9,-.87,.0215,.0215,'#0d0e10',.9),GC_(0,.04,-.9015,-.8995,.012,.012,'#000000',.9),
+ WB(.011,.0585,.064,-.88,-.2,'#101113',.5),...RIB(0,.0618,-.86,13,.055,.015,.004,.012,'#050505',0),
+ WB(.006,.064,.072,-.886,-.876,'#ffcf40',.8),WB(.006,.064,.067,-.52,-.51,'#ffcf40',.8),
+ /* tubo do carregador e anéis */
+ GC_(0,-.012,-.8,-.19,.0165,.0165,'#2a2d33',.7),GC_(0,-.012,-.8,-.775,.0195,.0195,'#16171a',.8),
+ WB(.04,-.03,.058,-.824,-.804,'#17181a',.7),WB(.04,-.03,.058,-.58,-.566,'#17181a',.7),
+ /* antebraço (bomba) */
+ WB(.068,-.04,.012,-.56,-.32,'#5c3115',.15,3),WB(.07,-.044,-.034,-.54,-.34,'#47260c',.15,3),WB(.07,-.042,.016,-.576,-.56,'#1a1b1e',.7,3),
+ ...RIB(.0344,-.014,-.54,6,.034,.002,.04,.012,'#3a1d0a',3),...RIB(-.0344,-.014,-.54,6,.034,.002,.04,.012,'#3a1d0a',3),
+ ...WM(.017,.007,-.016,.002,-.32,-.12,'#8b8f98',.85,3),
+ /* coronha reta com punho grosso */
+ WB(.05,-.062,.054,.095,.2,'#5c3115',.15),WB(.052,-.074,.044,.2,.3,'#5c3115',.15),WB(.052,-.08,.04,.3,.33,'#4e2810',.15),
+ WB(.054,-.084,.042,.33,.348,'#0e0e0e',.2),
+ ...WM(.0262,.003,-.046,.0,.11,.185,'#3a1d0a',.2),
+ GB_(0,-.036,.048,.04,.07,.07,'#5c3115',.15,0,-.35)];
+GM.sg.mz=[0,.04,-.9];
+
+/* ---------- Remington 700: ação cilíndrica, coronha composta, luneta com torretas ---------- */
+GM.sn.p=[
+ /* ação e ferrolho */
+ GC_(0,.03,-.2,.075,.0245,.0245,'#1c1d20',.7),GC_(0,.03,.075,.125,.0185,.0185,'#0f1012',.8,2),
+ WX(.022,.004,.026,.05,-.1,-.01,'#050505',.1),WB(.012,.058,.064,-.17,.05,'#0c0c0e',.5),
+ GB_(.05,.034,.04,.06,.012,.012,'#9aa0a6',.9,2),GB_(.084,.034,.04,.022,.022,.022,'#222222',.5,2),WX(.035,.012,.028,.04,.0,.07,'#9aa0a6',.9,2),
+ /* cano afunilado e freio de boca */
+ GC_(0,.03,-.2,-.55,.0215,.0195,'#15171a',.85),GC_(0,.03,-.55,-.95,.0195,.0165,'#15171a',.85),
+ GC_(0,.03,-.95,-1.12,.0195,.0195,'#0d0e10',.9),GC_(0,.03,-1.121,-1.119,.01,.01,'#000000',.9),
+ ...[-1.1,-1.07,-1.04].map(z=>WX(.02,.006,.02,.04,z-.012,z+.012,'#000000',.8)),...[-1.1,-1.07,-1.04].map(z=>WX(-.02,.006,.02,.04,z-.012,z+.012,'#000000',.8)),
+ /* coronha composta verde */
+ WB(.05,-.03,.012,-.86,-.55,'#36452f',.3),WB(.06,-.042,.016,-.55,-.2,'#36452f',.3),
+ WB(.058,-.044,.0,-.2,.045,'#36452f',.3),
+ WB(.012,-.075,-.044,-.72,-.62,'#0f1012',.6),...WM(.016,.006,-.075,-.044,-.7,-.52,'#1a1c1f',.6),
+ GB_(0,-.085,.06,.044,.12,.052,'#36452f',.3,0,-.3),GB_(0,-.1445,.0755,.046,.008,.056,'#17181a',.4,0,-.3),
+ WB(.01,-.07,-.058,-.05,.05,'#17181a',.5),WB(.008,-.052,-.02,-.02,-.008,'#0e0e0e',.6),
+ WB(.046,-.037,.044,.045,.2,'#36452f',.3),WB(.052,-.068,.05,.2,.38,'#36452f',.3),WB(.044,.05,.07,.15,.33,'#2a3727',.3),WB(.054,-.074,.054,.38,.4,'#0c0c0d',.2),
+ WB(.054,-.071,-.069,.376,.38,'#8a8a8a',.7),
+ /* carregador destacável */
+ WB(.034,-.115,-.035,-.095,-.01,'#17191b',.5,1),WB(.036,-.12,-.115,-.098,-.008,'#0c0c0d',.5,1),
+ /* trilho, bases e anéis da luneta */
+ WB(.02,.0545,.062,-.24,.06,'#0c0c0e',.5),...RIB(0,.0625,-.23,10,.03,.016,.003,.012,'#050506',0),
+ WB(.034,.0545,.092,-.218,-.172,'#101113',.6),WB(.034,.0545,.092,-.048,-.004,'#101113',.6),
+ GC_(0,.115,-.218,-.172,.0235,.0235,'#17191c',.7),GC_(0,.115,-.048,-.004,.0235,.0235,'#17191c',.7),
+ /* luneta */
+ GC_(0,.115,.0,-.28,.0195,.0195,'#14161a',.7),GC_(0,.115,.07,0,.03,.0195,'#14161a',.7),GC_(0,.115,.085,.07,.032,.032,'#0a0a0c',.4),GC_(0,.115,.0855,.0845,.02,.02,'#4aa8e8',.95),
+ GC_(0,.115,-.1,-.2,.0225,.0225,'#14161a',.7),
+ GC_(0,.115,-.28,-.5,.0195,.034,'#14161a',.7),GC_(0,.115,-.5,-.56,.034,.034,'#0c0c0e',.5),GC_(0,.115,-.502,-.49,.031,.031,'#4aa8e8',.95),
+ GV_(0,-.15,.1,.13,.011,.011,'#14161a',.7),GV_(0,-.15,.13,.136,.0125,.0125,'#8a8f97',.85),
+ GB_(.027,.115,-.15,.012,.016,.016,'#14161a',.7),GB_(-.031,.115,-.24,.018,.024,.024,'#14161a',.7),
+ GB_(0,.138,-.44,.01,.02,.01,'#ff3030',.9)];
+GM.sn.mz=[0,.03,-1.12];
+
+/* ---------- Colt Python .357: cano com trilho, ressalto inferior, tambor canelado ---------- */
+{const BL='#202a3a',BH='#2b3748',CY='#2a3446';
+GM.rv.p=[
+ /* armação */
+ WB(.048,-.022,.066,-.04,.06,BL,.85),WB(.032,.05,.068,-.18,-.04,BL,.85),WB(.032,-.024,-.002,-.18,-.04,BL,.85),WB(.04,-.022,.066,-.2,-.16,BL,.85),
+ WB(.052,.016,.03,-.04,.0,'#10151c',.6),
+ /* cano, ressalto e coroa */
+ GC_(0,.04,-.44,-.18,.0165,.0165,BL,.88),WB(.03,.0,.027,-.4,-.16,BL,.85),GC_(0,.01,-.4,-.16,.0125,.0125,BL,.85),
+ GC_(0,.04,-.443,-.435,.019,.019,'#0f141b',.9),GC_(0,.04,-.4435,-.4425,.0095,.0095,'#000000',.9),
+ WB(.012,.0565,.063,-.43,-.17,'#10151c',.8),...RIB(0,.0642,-.42,12,.022,.013,.002,.011,'#000000',0),
+ WB(.01,.056,.077,-.435,-.41,'#10151c',.7),WB(.005,.062,.073,-.4365,-.4335,'#d83a2a',.5),
+ /* mira traseira regulável */
+ WB(.026,.066,.072,-.01,.045,'#141b24',.7),...WM(.0085,.009,.072,.077,.015,.03,'#0d1117',.6),
+ /* tambor canelado (gira / sai para a esquerda) */
+ GC_(0,.02,-.16,-.04,.042,.042,CY,.85,4),GC_(0,.02,-.162,-.158,.0445,.0445,'#10151c',.7,4),GC_(0,.02,-.042,-.04,.04,.04,'#10151c',.7,4),
+ ...[0,1,2,3,4,5].map(k=>GB_(Math.cos(k*PI/3)*.026,.02+Math.sin(k*PI/3)*.026,-.163,.012,.012,.004,'#050608',.2,4)),
+ ...[0,1,2,3,4,5].map(k=>GB_(Math.cos(k*PI/3+PI/6)*.0415,.02+Math.sin(k*PI/3+PI/6)*.0415,-.1,.016,.0035,.07,'#0f141b',.5,4,0,0,k*PI/3+PI/6+PI/2)),
+ GC_(0,.02,-.17,-.03,.008,.008,'#8b9099',.9,4),
+ /* cão (martelo) */
+ GB_(0,.058,.05,.012,.04,.022,'#2d333d',.8,5,-.3),WB(.013,.07,.078,.052,.07,'#3a3f48',.9,5),
+ /* gatilho e guarda-mato */
+ WB(.01,-.058,-.048,-.075,.03,BL,.8),WB(.01,-.058,-.012,-.082,-.072,BL,.8),WB(.01,-.05,-.012,.0,.03,BL,.8),WB(.008,-.046,-.018,-.02,-.012,'#0b0b0c',.6),
+ /* empunhadura de nogueira */
+ GB_(0,-.09,.07,.048,.15,.07,'#4a250e',.15,0,-.3),GB_(0,-.085,.108,.036,.14,.008,BL,.85,0,-.3),
+ WX(.0245,.003,-.07,-.05,.05,.07,'#d4a017',.9),
+ GB_(0,-.0585,.054,.05,.01,.056,'#141b24',.7,0,-.3)];
+GM.rv.mz=[0,.04,-.445];}
+
+/* ---------- M249 SAW: alimentadora com tampa, caixa de munição, alça no cano ---------- */
+GM.lm.p=[
+ WB(.06,-.04,.048,-.24,.13,'#27292c',.55),
+ WB(.052,.048,.074,-.19,.07,'#1e2023',.6,5),WB(.044,.054,.074,-.215,-.19,'#1e2023',.6,5),
+ WB(.03,.074,.082,-.2,.06,'#15161a',.5,5),...RIB(0,.0825,-.19,12,.022,.028,.004,.012,'#0a0a0b',5),
+ WB(.03,.074,.09,-.015,.02,'#15161a',.6),...WM(.0125,.008,.08,.103,-.01,.012,'#111214',.6),
+ WB(.054,-.03,.058,.13,.17,'#1a1b1d',.5),
+ WB(.05,-.075,-.04,-.205,-.1,'#222427',.55),
+ WX(.0305,.003,.0,.038,-.16,-.06,'#050505',.1),WX(.0312,.004,-.016,.0,.01,.05,'#6b7078',.8),
+ WX(.034,.014,.03,.042,-.12,-.07,'#8b8f98',.9,2),GB_(.04,.036,-.125,.016,.02,.016,'#2a2c30',.7,2),
+ /* cano pesado, bloco de gás, alça de transporte, quebra-chamas */
+ GC_(0,.012,-.95,-.24,.0125,.0135,'#15161a',.85),
+ WB(.034,-.005,.034,-.63,-.58,'#202225',.7),WB(.008,.034,.103,-.594,-.586,'#0a0a0b',.5),
+ GC_(0,.038,-.58,-.3,.01,.01,'#2a2c30',.75),
+ WB(.054,-.03,.03,-.52,-.24,'#1a1b1d',.4),WB(.04,.03,.058,-.52,-.26,'#1a1b1d',.4),...RIB(.0275,.002,-.5,5,.055,.002,.022,.03,'#050505',0),...RIB(-.0275,.002,-.5,5,.055,.002,.022,.03,'#050505',0),
+ ...WM(.021,.007,.0,.07,-.86,-.853,'#202225',.7),...WM(.021,.007,.0,.07,-.75,-.743,'#202225',.7),WB(.05,.064,.072,-.86,-.74,'#202225',.7),
+ GC_(0,.012,-.95,-.88,.02,.02,'#0f1012',.8),GC_(0,.012,-.951,-.949,.011,.011,'#000000',.9),
+ ...WM(.0195,.005,.008,.018,-.93,-.9,'#000000',.8),
+ WB(.012,-.052,-.03,-.52,-.4,'#1b1c1e',.6),...WM(.017,.005,-.1,-.05,-.52,-.36,'#1b1c1e',.6),
+ /* empunhadura e guarda-mato */
+ GB_(0,-.1,.04,.038,.12,.052,'#17181a',.4,0,-.28),WB(.012,-.063,-.051,-.1,.02,'#17181a',.45),WB(.01,-.063,-.025,-.108,-.098,'#17181a',.45),WB(.008,-.043,-.012,-.045,-.035,'#050505',.6),
+ /* caixa de munição com cinta */
+ WB(.072,-.24,-.07,-.215,-.085,'#3a4638',.45,1),WB(.074,-.095,-.088,-.217,-.083,'#2c3529',.5,1),WB(.076,-.24,-.23,-.217,-.083,'#20261f',.5,1),
+ WX(.0365,.002,-.2,-.13,-.19,-.11,'#c9a227',.6,1),WX(-.0365,.002,-.2,-.13,-.19,-.11,'#c9a227',.6,1),
+ WB(.04,-.075,-.066,-.19,-.12,'#c9a227',.8,1),
+ /* coronha fixa */
+ WB(.04,.02,.05,.17,.52,'#1b1c1e',.35),GB_(0,-.055,.34,.04,.014,.42,'#1b1c1e',.35,0,.1),WB(.04,-.06,.035,.17,.2,'#1b1c1e',.35),WB(.044,-.1,.05,.5,.54,'#0c0c0d',.2),
+ WB(.04,-.08,.05,.52,.56,'#0c0c0d',.2)];
+GM.lm.mz=[0,.012,-.95];
+
+/* ---------- M14: coronha de madeira, cilindro de gás, mira holográfica ---------- */
+GM.dm.ad=[.106,0,.27];
+GM.dm.p=[
+ WB(.05,-.034,.046,-.2,.08,'#25272b',.55),WB(.044,.046,.054,-.19,.07,'#202225',.5),
+ WX(.0262,.004,.004,.04,-.15,-.06,'#07080a',.1),WX(.0272,.004,-.01,.012,-.01,.04,'#5d6168',.85),
+ WB(.054,-.03,.05,-.222,-.2,'#34373c',.7),
+ WB(.04,-.076,-.034,-.2,-.09,'#222427',.55),
+ WX(.034,.012,.024,.036,-.11,-.06,'#8b8f98',.9,2),GB_(.04,.03,-.12,.014,.014,.018,'#2a2c30',.7,2),
+ /* cano, quebra-chamas, cilindro de gás */
+ GC_(0,.012,-.98,-.2,.0115,.0115,'#15161a',.85),
+ GC_(0,.012,-.98,-.9,.0175,.0175,'#1a1b1d',.8),GC_(0,.012,-.9,-.86,.0135,.0135,'#222427',.8),GC_(0,.012,-.981,-.979,.0115,.0115,'#000000',.9),
+ ...WM(.0176,.004,.004,.02,-.965,-.925,'#000000',.8),
+ GC_(0,-.012,-.78,-.6,.0125,.0125,'#17181a',.8),WB(.05,-.03,.044,-.622,-.602,'#1a1b1d',.8),WB(.012,.03,.07,-.94,-.92,'#0a0a0b',.5),
+ /* madeira: coronha longa com guarda-mão ventilado */
+ WB(.054,-.04,.032,-.6,-.19,'#5c3115',.18),WB(.046,-.05,-.04,-.58,-.2,'#47260c',.18),
+ WB(.046,.03,.056,-.58,-.24,'#5c3115',.18),WB(.034,.056,.062,-.56,-.26,'#6a3a1c',.18),
+ ...RIB(.0236,.04,-.56,8,.04,.002,.014,.016,'#1a0d04',0),...RIB(-.0236,.04,-.56,8,.04,.002,.014,.016,'#1a0d04',0),
+ WB(.058,-.044,.036,-.604,-.592,'#1e2023',.7),
+ /* punho e gatilho */
+ WB(.046,-.078,-.03,.0,.14,'#5c3115',.18),WB(.036,-.098,-.078,.04,.13,'#4e2810',.18),
+ WB(.01,-.066,-.054,-.1,.02,'#25272b',.45),WB(.01,-.066,-.03,-.108,-.098,'#25272b',.45),WB(.008,-.046,-.012,-.05,-.04,'#050505',.6),
+ /* coronha */
+ WB(.044,-.04,.046,.08,.16,'#5c3115',.18),WB(.046,-.056,.042,.16,.28,'#5c3115',.18),WB(.048,-.072,.036,.28,.4,'#5c3115',.18),
+ WB(.05,-.09,.03,.4,.5,'#4e2810',.18),WB(.052,-.104,.024,.5,.58,'#4e2810',.18),WB(.054,-.108,.026,.58,.592,'#17181a',.5),
+ /* carregador 20 tiros */
+ ...wkCurve(0,.034,.075,-.045,-.13,[.03,.05,.08,.11],.055,'#212327',.5,1,'#35383d','#141517'),
+ /* trilho e mira holográfica */
+ WB(.022,.054,.064,-.19,.06,'#17181a',.5),...RIB(0,.0645,-.18,11,.024,.016,.003,.012,'#050506',0),
+ WB(.04,.064,.08,-.2,-.07,'#17181a',.6),...WM(.0185,.005,.08,.128,-.2,-.07,'#0f1012',.6),WB(.042,.124,.134,-.2,-.07,'#111214',.6),WB(.044,.13,.14,-.215,-.2,'#0a0a0b',.5),
+ GB_(.0245,.098,-.15,.008,.016,.016,'#0f1012',.6),
+ GB_(0,.106,-.15,.003,.003,.003,'#ff2a2a',1)];
+GM.dm.mz=[0,.012,-.98];
+
+/* ---------- Glock 17 silenciada ---------- */
+Object.assign(GM.sp,{gp:[0,-.075,.05],sp:[-.075,-.09,.0],mg:[0,-.14,.04],ch:[0,.04,.09],ad:[.0645,.066,.27],mz:[0,.026,-.455],kz:.04,kr:.08,kd:18});
+GM.sp.p=[
+ /* armação de polímero */
+ WB(.03,-.02,.002,-.15,.125,'#25262a',.3),WB(.022,-.012,.0,-.15,-.05,'#1b1c1f',.3),
+ GB_(0,-.07,.074,.034,.115,.052,'#25262a',.3,0,-.2),
+ GB_(0,-.07,.094,.032,.115,.008,'#17181a',.35,0,-.2),
+ WB(.012,-.028,-.018,-.045,.0,'#17181a',.4),WB(.01,-.037,-.027,-.07,.005,'#25262a',.3),WB(.01,-.037,-.012,-.074,-.064,'#25262a',.3),WB(.008,-.03,-.002,-.025,-.015,'#050505',.6),
+ ...[0,1,2].map(k=>GB_(0,-.045-k*.025,.054+k*.01,.036,.005,.004,'#131416',.3,0,-.2)),
+ ...[0,1,2,3].map(k=>GB_(.0175,-.04-k*.022,.07+k*.0075,.002,.008,.03,'#16171a',.3,0,-.2)),...[0,1,2,3].map(k=>GB_(-.0175,-.04-k*.022,.07+k*.0075,.002,.008,.03,'#16171a',.3,0,-.2)),
+ /* carregador */
+ GB_(0,-.1,.077,.026,.1,.04,'#101112',.5,1,-.2),GB_(0,-.1585,.0895,.034,.014,.056,'#0c0c0d',.5,1,-.2),
+ /* ferrolho */
+ WB(.032,.002,.046,-.13,.105,'#1a1b1e',.5,2),WB(.026,.046,.05,-.12,.09,'#222327',.5,2),
+ WX(.0165,.003,.014,.038,-.03,.03,'#07080a',.1,2),
+ ...RIB(.0165,.0245,.062,5,.008,.002,.03,.004,'#0a0a0b',2),...RIB(-.0165,.0245,.062,5,.008,.002,.03,.004,'#0a0a0b',2),
+ WB(.006,.046,.0645,-.124,-.114,'#0a0a0a',.5,2),WB(.034,.044,.047,.088,.1,'#101012',.5,2),...WM(.0115,.006,.046,.0645,.092,.104,'#0e0e10',.6,2),
+ /* silenciador */
+ GC_(0,.026,-.15,-.17,.019,.019,'#2d2f33',.7),GC_(0,.026,-.17,-.45,.0255,.0255,'#17181b',.7),GC_(0,.026,-.452,-.446,.0225,.0225,'#050505',.9),
+ GC_(0,.026,-.2,-.208,.0268,.0268,'#303338',.7),GC_(0,.026,-.3,-.308,.0268,.0268,'#303338',.7),GC_(0,.026,-.4,-.408,.0268,.0268,'#303338',.7)];
+
+/* ---------- Faca KA-BAR: lâmina preta com fio polido, punho de couro em anéis ---------- */
+GM.kn.p=[
+ WB(.011,-.019,.022,-.29,-.07,'#2e3135',.6),WB(.009,-.019,.016,-.33,-.29,'#2e3135',.6),WB(.007,-.019,.004,-.362,-.33,'#2e3135',.6),
+ WB(.0125,.02,.025,-.29,-.075,'#3a3e44',.8),
+ WB(.004,-.0195,-.01,-.33,-.075,'#d3d8de',.97),WB(.0035,-.0195,-.012,-.362,-.33,'#d3d8de',.97),
+ ...WM(.0058,.002,-.004,.012,-.27,-.1,'#17191c',.7),
+ WB(.022,-.032,.034,-.076,-.054,'#25272b',.7),WB(.012,.034,.04,-.076,-.054,'#25272b',.7),
+ ...Array.from({length:8},(_,k)=>WB(.03,-.021,.021,-.052+k*.019,-.036+k*.019,k%2?'#5a3a22':'#3b2615',.2)),
+ WB(.032,-.024,.024,.1,.12,'#25272b',.7),WB(.012,-.01,.01,.12,.128,'#8b8f98',.9)];
+GM.kn.mz=[0,0,-.34];
+
+/* ---------- Marreta: cabo de madeira, cabeça de aço com faces e cunha ---------- */
+GM.ha.p=[
+ WB(.03,-.016,.016,-.5,.16,'#5c3115',.18),WB(.018,.016,.02,-.5,.1,'#6a3a1c',.18),
+ ...RIB(0,0,.0,6,.028,.034,.034,.012,'#2e2820',0),WB(.044,-.022,.022,.16,.185,'#17181a',.6),WB(.036,-.018,.018,.185,.2,'#3a3d42',.7),
+ WB(.034,-.038,.038,-.58,-.53,'#2a2d33',.8),
+ WB(.16,-.044,.044,-.575,-.505,'#4a4f57',.85),WB(.176,-.04,.04,-.566,-.514,'#2e3238',.8),
+ WX(.082,.012,-.04,.04,-.57,-.51,'#aab0b8',.95),WX(-.082,.012,-.04,.04,-.57,-.51,'#aab0b8',.95),
+ WB(.1,.044,.05,-.56,-.52,'#3a3e45',.8),WB(.06,-.05,-.044,-.56,-.52,'#3a3e45',.8)];
+GM.ha.mz=[0,0,-.55];
 
 /* ===== ragdoll (verlet) com corpo em blocos ===== */
 const RAG=[];
@@ -4576,6 +4878,10 @@ hg:'<rect x="12" y="6" width="28" height="5.6"/><path d="M13 11.6h8.5l-1 8.8h-5.
 ka:'<path d="M46 1.6L12 13.6l.7 2L47 3.6z"/><rect x="2" y="13.2" width="11" height="3.2" rx="1" transform="rotate(-19 7 14.8)"/><rect x="11" y="11.8" width="2.4" height="6" transform="rotate(-19 12 15)"/>',
 kn:'<path d="M46 9L21 5.5 17 9.6l4 3.2z"/><rect x="3" y="7.8" width="15" height="4.2" rx="1.2"/>',
 gr:'<circle cx="24" cy="12.8" r="6.4"/><rect x="21.2" y="4.2" width="5.6" height="3.6"/><path d="M27 5h6.5M30 5v4" stroke="#fff" stroke-width="1.5" fill="none"/>',
+lm:'<rect x="1" y="7.5" width="11" height="4"/><rect x="12" y="6.5" width="16" height="5.5"/><rect x="28" y="7.7" width="19" height="2.4"/><rect x="33" y="5.4" width="9" height="1.8"/><rect x="17" y="12.2" width="9" height="6.6" rx="1"/><rect x="13" y="12" width="3" height="5"/><path d="M36 10.3l-3 6.5h1.6l3.3-6.5z"/>',
+dm:'<rect x="1" y="8.2" width="16" height="4.6"/><rect x="17" y="7.4" width="12" height="5"/><rect x="29" y="7.8" width="18" height="2.2"/><rect x="29" y="9.4" width="12" height="2.8"/><rect x="19" y="3.6" width="8" height="3.2" rx=".8"/><rect x="21" y="12.4" width="2.8" height="6.4"/><rect x="15" y="12.4" width="2.6" height="4.6"/>',
+ha:'<rect x="2" y="9.2" width="36" height="3.2" rx="1"/><rect x="34" y="3.2" width="12" height="13" rx="1.4"/>',
+sp:'<rect x="12" y="6" width="22" height="5"/><path d="M13 11h8l-1 9h-5.4z"/><rect x="34" y="6" width="13" height="4" rx="1.6"/>',
 md:'<rect x="14" y="4" width="20" height="14" rx="2.4"/><rect class="x" x="22.2" y="6.5" width="3.6" height="9" fill="#d33"/><rect class="x" x="19.5" y="9.2" width="9" height="3.6" fill="#d33"/>'};
 const WICOH=id=>'<svg viewBox="0 0 48 21">'+(WICO[id]||WICO.hg)+'</svg>';
 function hudUpdate(dt){
