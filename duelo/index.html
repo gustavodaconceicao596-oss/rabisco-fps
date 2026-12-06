@@ -278,7 +278,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.11</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.12</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -434,7 +434,7 @@ function noise(dur,fq,q,vol,pan,delay,fq2){if(!AC||sfxN>14)return;const t=AC.cur
  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);let n=g;
  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);n=p}
  n.connect(AM);if(WET>0&&RB){const w=AC.createGain();w.gain.value=WET;n.connect(w);w.connect(RB)}s.start(t,Math.random()*.5);s.stop(t+dur+.02);sfxN++;s.onended=()=>{sfxN--}}
-const WETK={abp:.4,abx:.4,abd:.5,abr:.2,lm:.24,dm:.34,sp:.03,ha:0,ar:.22,smg:.14,sg:.38,sn:.55,rv:.32,hg:.34,boom:.5,clash:.3,parry:.28,head:.12};
+const WETK={abm:.3,abp:.4,abx:.4,abd:.5,abr:.2,lm:.24,dm:.34,sp:.03,ha:0,ar:.22,smg:.14,sg:.38,sn:.55,rv:.32,hg:.34,boom:.5,clash:.3,parry:.28,head:.12};
 function sfx(k,v,pan){if(!AC||S.vol<=0)return;WET=WETK[k]||0;v=(v==null?1:v);pan=pan||0;
  if(WET){if(k==='sg'||k==='sn'||k==='rv'||k==='hg')tone(75,32,.2,'sine',.34*v,pan);else if(k==='ar'||k==='smg')tone(85,40,.1,'sine',.18*v,pan);if(k!=='boom'&&k!=='clash'&&k!=='parry'&&k!=='head')noise(.025,9000,1,.3*v,pan,0,3500)}
  try{sfx0(k,v,pan)}finally{WET=0}}
@@ -451,6 +451,7 @@ function sfx0(k,v,pan){if(!AC||S.vol<=0)return;v=(v==null?1:v);pan=pan||0;
  case'abb':tone(240,900,.3,'sine',.3*v,pan);tone(360,1400,.3,'triangle',.13*v,pan,.02);noise(.22,3200,1,.16*v,pan,0,900);break;
  case'abr':noise(.14,2600,1,.32*v,pan,0,280);tone(170,60,.24,'sawtooth',.3*v,pan);tone(950,300,.14,'square',.07*v,pan);break;
  case'abc':tone(90,430,.75,'sawtooth',.17*v,pan);tone(190,860,.75,'sine',.13*v,pan,.05);noise(.7,1200,1,.13*v,pan,0,5200);break;
+ case'abm':noise(.28,3800,1,.5*v,pan,0,700);tone(1100,140,.32,'sawtooth',.22*v,pan);tone(70,32,.4,'sine',.42*v,pan,.02);break;
  case'abp':noise(.6,2800,.9,.72*v,pan,0,110);tone(62,28,.6,'sawtooth',.5*v,pan);tone(430,90,.5,'square',.15*v,pan);break;
  case'abx':noise(.45,1900,.9,.62*v,pan,0,140);tone(104,34,.4,'sine',.46*v,pan);tone(60,26,.55,'sawtooth',.2*v,pan,.03);break;
  case'abd':tone(58,42,1.2,'sawtooth',.3*v,pan);tone(110,900,1.1,'sine',.15*v,pan,.1);noise(1,800,1,.28*v,pan,0,3200);break;
@@ -4753,8 +4754,8 @@ WP.push(
   ds:'Esfera azul: dá dano e puxa o inimigo até você. Na parede, vira um buraco que suga'},
  {id:'ab2',n:'VERMELHO',sn_:'VERMELHO',vm:'ab',ab:'red',melee:1,dmg:46,hs:1,rate:4,auto:0,mag:0,spd:1.12,ideal:9,rng:22,amin:2.5,back:1,sfx:'abr',cc:[1,.2,.16],
   ds:'Esfera vermelha: explode ao encostar, dano alto e arremessa o inimigo longe'},
- {id:'ab3',n:'ROXO',sn_:'ROXO',vm:'ab',ab:'purple',melee:1,dmg:100,hs:1,rate:12,auto:0,mag:0,spd:1.05,ideal:11,rng:46,amin:5,back:1,sfx:'abp',cc:[.74,.3,1],ch:.75,
-  ds:'Carrega 0,7 s e solta uma esfera gigante: mata no acerto e DESTRÓI o mapa por onde passa'},
+ {id:'ab3',n:'ROXO',sn_:'ROXO',vm:'ab',ab:'purple',melee:1,dmg:100,hs:1,rate:12,auto:0,mag:0,spd:1.05,ideal:11,rng:46,amin:5,back:1,sfx:'abp',cc:[.74,.3,1],ch:1,
+  ds:'Azul e Vermelho se juntam e viram uma esfera roxa gigante: mata no acerto e DESTRÓI o mapa'},
  {id:'ab4',n:'EXPANSÃO DE DOMÍNIO',sn_:'DOMÍNIO',vm:'ab',ab:'domain',melee:1,dmg:9,hs:1,rate:28,auto:0,mag:0,spd:1.05,ideal:12,rng:36,amin:4,back:1,sfx:'abx',cc:[.55,.25,.95],ch:1.1,
   ds:'Prende o inimigo por 4 s: fica parado, sem atirar, e leva dano o tempo todo'}
 );
@@ -4763,7 +4764,7 @@ WP.push(Object.assign({},WP[14],{id:'pw',n:'4 PODERES',sn_:'PODERES',combo:1,ds:
 const ABX=[18];
 function abGate(){const on=!!S.ap,c=CATS[2];for(const i of ABX){const k=c.indexOf(i);if(on&&k<0)c.push(i);else if(!on&&k>=0)c.splice(k,1)}const n=c.length;S.l2=(((S.l2|0)%n)+n)%n}
 const ABK={blue:{v:23,R:1.05,life:.95,col:[.3,.62,1]},red:{v:29,R:.95,life:.8,col:[1,.2,.16]},purple:{v:34,R:1.35,life:1.75,col:[.74,.3,1]}};
-const AB={pr:[],dom:null,map:null,rebT:0,dirty:0,t:0,fl:[],er:[],au:0};let ABD=null;
+const AB={pr:[],dom:null,map:null,rebT:0,dirty:0,t:0,fl:[],er:[],au:0,rg:[]};let ABD=null;
 /* modelo vazio (a "arma" é só a mão com a esfera); usa a pose da faca */
 {const M=Object.assign({},GM.kn,{p:[],gp:[0,-.012,.02],mz:[0,.045,-.19]});GM.ab1=GM.ab2=GM.ab3=GM.ab4=M}
 
@@ -4838,7 +4839,8 @@ function abRelease(a,w){
 function abSpawn(o,kind,x,y,z,dx,dy,dz,vis){
  if(AB.pr.length>=8)AB.pr.shift();
  AB.pr.push({k:kind,o,x,y,z,px:x,py:y,pz:z,dx,dy,dz,t:0,hit:[],vis,cut:0,rot:rnd()*6});
- abGlow(x,y,z,ABK[kind].col,kind==='purple'?1.4:.7)}
+ abGlow(x,y,z,ABK[kind].col,kind==='purple'?1.4:.7);
+ if(kind==='purple'){abShock(x,y,z,[.82,.55,1],3.2,.55);abShock(x,y,z,[1,1,1],1.7,.3)}}
 function abDomain(a,w,vis){
  const v=a.opp;AB.dom={o:a,v,t:0,dur:4.2,tk:.5,vis};
  if(v&&v.alive&&!v.net&&(!vis||v===PL)){v.domT=4.2;v.vx=v.vz=0;v.abMv=null}
@@ -4846,6 +4848,9 @@ function abDomain(a,w,vis){
  if(v)fxRing(v.x,v.y+.05,v.z,[.6,.3,1],5,.9);if(a)fxRing(a.x,a.y+.05,a.z,[.6,.3,1],3.6,.8);SHK=Math.max(SHK,.5)}
 /* brilho/ondas de choque pontuais */
 function abGlow(x,y,z,c,k){AB.fl.push({x,y,z,c,k,t:0,max:.35})}
+/* anel de choque que se abre (desenhado de frente para a câmera) */
+function abShock(x,y,z,c,R,max){if(AB.rg.length>7)AB.rg.shift();AB.rg.push({x,y,z,c,R,max,t:0})}
+const ABUM=.72,abHs=n=>{const s=Math.sin(n*12.9898)*43758.5453;return s-Math.floor(s)};
 function abBurst(x,y,z,c,n,sp,sz){for(let i=0;i<n;i++){if(FXS.length>260)break;const an=rnd()*TAU,el=(rnd()-.3)*2,cs=Math.cos(el),v=(.4+rnd())*sp;FXS.push({x,y,z,vx:Math.cos(an)*cs*v,vy:Math.sin(el)*v+2,vz:Math.sin(an)*cs*v,life:.5+rnd()*.6,hit:0,s:sz*(.6+rnd()*.8),c})}}
 
 /* empurra / puxa um ator (deslocamento aplicado depois do passo normal, não é desfeito pelo atrito) */
@@ -4876,7 +4881,7 @@ function abUpdate(dt){
  AB.t+=dt;
  for(const a of ACT){
   if(a.abT)for(const k in a.abT)if(a.abT[k]>0)a.abT[k]=Math.max(0,a.abT[k]-dt);
-  if(a.abCh){if(!a.alive)a.abCh=null;else{a.abCh.t+=dt;if(a.abCh.t>=a.abCh.dur){const w=a.abCh.w;a.abCh=null;if(!a.net)abRelease(a,w)}}}}
+  if(a.abCh){if(!a.alive)a.abCh=null;else{const c=a.abCh;c.t+=dt;if(c.w.ab==='purple'&&!c.m&&c.t>=c.dur*ABUM){c.m=1;sfx_(a,'abm',.9);SHK=Math.max(SHK,a.human?.35:.1)}if(c.t>=c.dur){const w=c.w;a.abCh=null;if(!a.net)abRelease(a,w)}}}}
  for(let i=AB.pr.length-1;i>=0;i--){const p=AB.pr[i],K=ABK[p.k];p.t+=dt;p.rot+=dt*9;let end=false;
   const step=K.v*dt,n=Math.max(1,Math.ceil(step/.5)),sd=step/n;
   for(let s=0;s<n&&!end;s++){
@@ -4902,18 +4907,19 @@ function abUpdate(dt){
   if(D2.t>=D2.dur||!D2.o.alive&&D2.t>.3||ST!=='fight'&&ST!=='count'){AB.dom=null;if(v)v.domT=0;const e=$('abov');if(e)e.className=''}}
  /* brilhos e malha */
  for(let i=AB.fl.length-1;i>=0;i--){AB.fl[i].t+=dt;if(AB.fl[i].t>=AB.fl[i].max)AB.fl.splice(i,1)}
+ for(let i=AB.rg.length-1;i>=0;i--){AB.rg[i].t+=dt;if(AB.rg[i].t>=AB.rg[i].max)AB.rg.splice(i,1)}
  if(AB.dirty){AB.rebT-=dt;if(AB.rebT<=0){AB.rebT=.1;abRebuild()}}}
 function abHud(){const c=PL&&PL.abT?PL.abT[PL.w.id]:0;return PL&&PL.abCh?'...':c>0?c.toFixed(1)+'s':'PRONTO'}
 /* estrelas da tela do domínio */
 function abStars(){const e=$('abov');if(!e||e.children.length)return;for(let i=0;i<46;i++){const s=document.createElement('i');s.style.left=(rnd()*100)+'%';s.style.top=(rnd()*100)+'%';s.style.animationDelay=(rnd()*1.6)+'s';s.style.animationDuration=(.8+rnd()*1.6)+'s';e.appendChild(s)}}
 /* início da rodada / troca de mapa */
-function abReset(){abStars();AB.pr.length=0;AB.fl.length=0;AB.dom=null;AB.dirty=0;const e=$('abov');if(e)e.className='';
+function abReset(){abStars();AB.pr.length=0;AB.fl.length=0;AB.rg.length=0;AB.dom=null;AB.dirty=0;const e=$('abov');if(e)e.className='';
  for(const a of ACT){a.abT={};a.abCh=null;a.abMv=null;a.domT=0}
  abRestore(true)}
 
 /* ---------- ligações com o resto do jogo ---------- */
 {const _ei=entInit;entInit=function(){abReset();_ei()}}
-{const _sm=setMap;setMap=function(M){abRestore(false);AB.pr.length=0;AB.dom=null;AB.dirty=0;AB.er.length=0;const e=$('abov');if(e)e.className='';_sm(M)}}
+{const _sm=setMap;setMap=function(M){abRestore(false);AB.pr.length=0;AB.rg.length=0;AB.dom=null;AB.dirty=0;AB.er.length=0;const e=$('abov');if(e)e.className='';_sm(M)}}
 {const _gu=grenadeUpdate;grenadeUpdate=function(dt){_gu(dt);abUpdate(dt)}}
 /* aura azul do FEITICEIRO: borda de luz na tela enquanto a skin está equipada e a luta rola */
 function abAura(){const on=S.sk===SKFE&&PL.alive&&(ST==='fight'||ST==='count')?1:0;if(AB.au!==on){AB.au=on;const e=$('aura');if(e)e.className=on?'on':''}}
@@ -4954,27 +4960,48 @@ function abOrb(q,x,y,z,c,k,al,rr,uu){
  q=puffT(GB,q,x,y,z,k*2.1,rr,uu,c[0]*.6,c[1]*.6,c[2]*.6,al*.45);
  q=puffT(GB,q,x,y,z,k*1.25,rr,uu,c[0],c[1],c[2],al*.8);
  return puffT(GB,q,x,y,z,k*.62,rr,uu,Math.min(1,c[0]*.4+.6),Math.min(1,c[1]*.4+.6),Math.min(1,c[2]*.4+.6),al)}
+/* esfera roxa: halo violeta aditivo + corpo sólido (mistura normal) para não virar branco em mapa claro */
+const ABSOL=[];
+function abOrbP(q,x,y,z,k,al,rr,uu){
+ q=puffT(GB,q,x,y,z,k*2.2,rr,uu,.34,.08,.7,al*.55);
+ if(ABSOL.length<20){ABSOL.push([x,y,z,k*1.05,rr,uu,.36,.09,.9,al*.94]);ABSOL.push([x,y,z,k*.55,rr,uu,.64,.38,1,al*.9])}
+ return q}
 function abDrawPass(q){
- if(q<=0)return;gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);
- gl.bindBuffer(gl.ARRAY_BUFFER,vbF);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}
+ const ns=ABSOL.length;if(q<=0&&!ns)return;gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);gl.bindBuffer(gl.ARRAY_BUFFER,vbF);
+ if(q>0){gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR)}
+ if(ns){let o=0;for(const s of ABSOL)o=puffT(GB,o,s[0],s[1],s[2],s[3],s[4],s[5],s[6],s[7],s[8],s[9]);ABSOL.length=0;
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,o));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,o/STR)}
+ gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}
 /* esfera carregando na mão (também usada em primeira pessoa) */
 function abChargeOrb(q,a,x,y,z,t,rr,uu,sc){
  const w=a.w,c=w.cc||[1,1,1],ch=a.abCh,u=ch?clamp(ch.t/ch.dur,0,1):0,s=sc||1;
  const ring=(an,r0)=>[Math.cos(an)*r0,Math.sin(an)*r0];
- if(ch&&w.ab==='purple'){const an=t*9,r0=.34*(1-u*.8)*s,e=ring(an,r0),dx=rr[0]*e[0]+uu[0]*e[1],dy=rr[1]*e[0]+uu[1]*e[1],dz=rr[2]*e[0]+uu[2]*e[1];
-  q=abOrb(q,x+dx,y+dy,z+dz,ABK.blue.col,(.12+.06*u)*s,.95,rr,uu);
-  q=abOrb(q,x-dx,y-dy,z-dz,ABK.red.col,(.12+.06*u)*s,.95,rr,uu);
-  if(u>.6)q=abOrb(q,x,y,z,ABK.purple.col,(.1+.2*(u-.6)/.4)*s,.9,rr,uu)}
+ if(ch&&w.ab==='purple'){
+  const at=(a1,b1)=>[x+rr[0]*a1+uu[0]*b1,y+rr[1]*a1+uu[1]*b1,z+rr[2]*a1+uu[2]*b1];
+  if(u<ABUM){ /* azul e vermelha vêm uma de cada lado, se aproximam cada vez mais rápido, soltando faíscas */
+   const k=u/ABUM,e=k*k*k,sep=(.5*(1-e)+.03)*s,wb=Math.sin(t*16)*.02*s*(1-k),L=at(-sep,wb),R=at(sep,-wb);
+   q=abOrb(q,L[0],L[1],L[2],ABK.blue.col,(.1+.035*e)*s,.95,rr,uu);
+   q=abOrb(q,R[0],R[1],R[2],ABK.red.col,(.1+.035*e)*s,.95,rr,uu);
+   for(let i=0;i<5;i++){const f=(i+.5)/5,j=(abHs(Math.floor(t*30)+i*7.3)-.5)*.1*s*(.4+k),P=at(-sep+2*sep*f,j);q=puffT(GB,q,P[0],P[1],P[2],.02*s*(1+k),rr,uu,.85,.8,1,.3+.55*k)}
+   for(let i=0;i<6;i++){const ph=(t*1.8+i/6)%1,P=at(Math.cos(t*6+i*1.047)*(.5*(1-ph)+.03)*s,Math.sin(t*6+i*1.047)*(.5*(1-ph)+.03)*s);q=puffT(GB,q,P[0],P[1],P[2],.02*s,rr,uu,.9,.85,1,ph*.8*Math.min(1,k*8))}}
+  else{ /* choque: clarão, a esfera roxa nasce no meio, anel de onda e faíscas elétricas em volta */
+   const v=(u-ABUM)/(1-ABUM);
+   q=puffT(GB,q,x,y,z,(.3*(1-v)+.08)*s,rr,uu,.7,.4,1,.6*Math.pow(1-v,2.4));
+   q=abOrbP(q,x,y,z,(.07+.15*Math.min(1,v*2.5))*s,.95,rr,uu);
+   const rad=(.1+.75*Math.sqrt(v))*s,al=.9*(1-v)*(1-v);
+   for(let i=0;i<14;i++){const an=i*TAU/14,P=at(Math.cos(an)*rad,Math.sin(an)*rad);q=puffT(GB,q,P[0],P[1],P[2],.035*s,rr,uu,.8,.6,1,al)}
+   for(let i=0;i<8;i++){const sd=Math.floor(t*22)+i*3.1,an=abHs(sd)*TAU,rd=(.12+.3*abHs(sd+1.7))*s,P=at(Math.cos(an)*rd,Math.sin(an)*rd);q=puffT(GB,q,P[0],P[1],P[2],.02*s,rr,uu,.92,.88,1,.9)}}}
  else if(ch&&w.ab==='domain'){q=abOrb(q,x,y,z,c,(.07+.1*u)*s,.9,rr,uu);for(let i=0;i<5;i++){const e=ring(t*5+i*1.2566,.22*(.4+u)*s);q=puffT(GB,q,x+rr[0]*e[0]+uu[0]*e[1],y+rr[1]*e[0]+uu[1]*e[1],z+rr[2]*e[0]+uu[2]*e[1],.03*s,rr,uu,1,.9,1,.9)}}
  else q=abOrb(q,x,y,z,c,(.1+.012*Math.sin(t*10))*s,.95,rr,uu);
  return q}
 function abHeld(cam,B,t,mz){
- const a=cam.own;if(!a||!a.w||!a.w.ab||!mz)return;let q=abChargeOrb(0,a,mz[0],mz[1],mz[2],t,B.r,B.u,.4);abDrawPass(q)}
+ const a=cam.own;if(!a||!a.w||!a.w.ab||!mz)return;let q=abChargeOrb(0,a,mz[0],mz[1],mz[2],t,B.r,B.u,a.w.ab==='purple'?.55:.4);abDrawPass(q)}
 function abWorld(cam,B,t){
  const rr=B.r,uu=B.u,QL=typeof QA==='number'?QA:2;let q=0;const cap=STR*7000;
  for(const p of AB.pr){if(q>cap)break;const K=ABK[p.k],c=K.col,dc=Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z),fd=p.o===cam.own?clamp((dc-1.2)/5,.1,1):1;
   if(p.k==='purple'){
-   q=abOrb(q,p.x,p.y,p.z,c,1.25,fd,rr,uu);
+   q=abOrbP(q,p.x,p.y,p.z,1.25,fd,rr,uu);
+   for(let i=0;i<(QL>=2?7:4);i++){const sd=Math.floor(p.t*24)+i*5.3,a1=abHs(sd)*TAU,a2=abHs(sd+2.1)*PI-PI/2,rd=1.1+1.1*abHs(sd+4.4);q=puffT(GB,q,p.x+Math.cos(a1)*Math.cos(a2)*rd,p.y+Math.sin(a2)*rd,p.z+Math.sin(a1)*Math.cos(a2)*rd,.07+.05*abHs(sd+8),rr,uu,.9,.85,1,.85*fd)}
    for(let i=1;i<=9;i++){const d=i*.95,f=1-i/10;q=puffT(GB,q,p.x-p.dx*d,p.y-p.dy*d,p.z-p.dz*d,1.7*f+.2,rr,uu,c[0]*.85,c[1]*.6,c[2]*.9,.38*f*fd)}
    const nr=QL>=2?8:5;for(let i=0;i<nr;i++){const an=p.rot+i*TAU/nr,rd=1.55+.25*Math.sin(p.rot*.7+i);
     let ax=Math.abs(p.dy)>.9?1:0,ay=ax?0:1;let ux=p.dy*0-p.dz*ay,uy=p.dz*ax-p.dx*0,uz=p.dx*ay-p.dy*ax;const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;
@@ -4984,6 +5011,7 @@ function abWorld(cam,B,t){
    q=abOrb(q,p.x,p.y,p.z,c,.55,fd,rr,uu);
    for(let i=1;i<=5;i++){const d=i*.5,f=1-i/6;q=puffT(GB,q,p.x-p.dx*d,p.y-p.dy*d,p.z-p.dz*d,.55*f+.05,rr,uu,c[0],c[1],c[2],.4*f*fd)}
    for(let i=0;i<3;i++){const an=p.rot+i*2.0944;q=puffT(GB,q,p.x+(rr[0]*Math.cos(an)+uu[0]*Math.sin(an))*.8,p.y+(rr[1]*Math.cos(an)+uu[1]*Math.sin(an))*.8,p.z+(rr[2]*Math.cos(an)+uu[2]*Math.sin(an))*.8,.07,rr,uu,1,1,1,.8)}}}
+ for(const g of AB.rg){if(q>cap)break;const u=g.t/g.max,rad=g.R*Math.sqrt(u),al=.85*(1-u)*(1-u);for(let i=0;i<18;i++){const an=i*TAU/18+g.t*2,cx=Math.cos(an)*rad,cy=Math.sin(an)*rad;q=puffT(GB,q,g.x+rr[0]*cx+uu[0]*cy,g.y+rr[1]*cx+uu[1]*cy,g.z+rr[2]*cx+uu[2]*cy,.12+.14*(1-u),rr,uu,g.c[0],g.c[1],g.c[2],al)}}
  for(const f of AB.fl){if(q>cap)break;const u=f.t/f.max,k=f.k*(.4+u*1.4);q=puffT(GB,q,f.x,f.y,f.z,k,rr,uu,f.c[0],f.c[1],f.c[2],.9*(1-u))}
  /* esfera carregando na mão dos outros jogadores */
  for(const a of ACT){if(!a.alive||a===cam.own||!a.w||!a.w.ab||q>cap)continue;const Bb=camBasis(a.yaw,a.pitch);
