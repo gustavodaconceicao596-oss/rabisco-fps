@@ -278,7 +278,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.10</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.11</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -4760,7 +4760,7 @@ WP.push(
 );
 /* opção que junta os 4 poderes (slots 1-4, sem armas); só entra na lista com o ADM liberado */
 WP.push(Object.assign({},WP[14],{id:'pw',n:'4 PODERES',sn_:'PODERES',combo:1,ds:'Azul, Vermelho, Roxo e Expansão juntos nos slots 1 a 4, no lugar das armas'}));
-const ABX=[14,15,16,17,18];
+const ABX=[18];
 function abGate(){const on=!!S.ap,c=CATS[2];for(const i of ABX){const k=c.indexOf(i);if(on&&k<0)c.push(i);else if(!on&&k>=0)c.splice(k,1)}const n=c.length;S.l2=(((S.l2|0)%n)+n)%n}
 const ABK={blue:{v:23,R:1.05,life:.95,col:[.3,.62,1]},red:{v:29,R:.95,life:.8,col:[1,.2,.16]},purple:{v:34,R:1.35,life:1.75,col:[.74,.3,1]}};
 const AB={pr:[],dom:null,map:null,rebT:0,dirty:0,t:0,fl:[],er:[],au:0};let ABD=null;
