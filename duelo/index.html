@@ -192,15 +192,24 @@ html.lscp #rot{display:none}
 .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4vmin;margin-bottom:1.2vmin}
 .pad button{font:inherit;font-size:6.4vmin;padding:1.2vmin 0;color:#fff;background:#2a3f5c;border:.4vmin solid #0a1522;border-radius:1.2vmin;cursor:pointer}
 .pad button:active{background:#3b86e8}
-#aura{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse at 50% 50%,rgba(40,120,255,0) 54%,rgba(35,105,255,.10) 72%,rgba(60,150,255,.28) 88%,rgba(145,220,255,.52) 100%)}#aura.on{animation:aurp 2.2s ease-in-out infinite alternate}
-#aura:before{content:"";position:absolute;inset:2.5%;border:1px solid rgba(130,205,255,.18);border-radius:48%;box-shadow:inset 0 0 3vmin rgba(65,145,255,.10),0 0 2vmin rgba(90,175,255,.12);animation:aurspin 12s linear infinite;animation-play-state:paused}#aura.on:before{animation-play-state:running}
-@keyframes aurp{from{opacity:.42}to{opacity:.92}}@keyframes aurspin{to{transform:rotate(360deg) scale(1.015)}}
-#abov{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;overflow:hidden;transition:opacity .45s;background:radial-gradient(ellipse at 50% 48%,rgba(86,35,145,.10) 0,rgba(28,8,65,.42) 38%,rgba(6,0,22,.82) 76%,rgba(1,0,9,.94) 100%)}#abov.on{opacity:1}
-#abov:before{content:"";position:absolute;inset:-35%;background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 7vmin,rgba(173,126,255,.10) 7.15vmin 7.35vmin,transparent 7.5vmin 13vmin);animation:abspace 24s linear infinite;animation-play-state:paused}#abov.on:before{animation-play-state:running;will-change:transform}
-#abov:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 18%,rgba(12,0,35,.12) 52%,rgba(0,0,0,.58) 100%),linear-gradient(115deg,transparent 38%,rgba(185,145,255,.07) 49%,transparent 60%);mix-blend-mode:screen}
-#abov i{position:absolute;width:.65vmin;height:.65vmin;border-radius:50%;background:#eee5ff;box-shadow:0 0 1.1vmin #b58cff;animation:abtw 1.6s infinite alternate}
-@keyframes abtw{from{opacity:.12;transform:scale(.65)}to{opacity:1;transform:scale(1.25)}}
-@keyframes abspace{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1.08)}}
+#aura{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;overflow:hidden;transition:opacity .5s;background:radial-gradient(ellipse at 50% 50%,rgba(30,110,255,0) 36%,rgba(30,120,255,.22) 60%,rgba(55,155,255,.55) 80%,rgba(130,220,255,.9) 100%)}#aura.on{opacity:1;animation:aurp 1.5s ease-in-out infinite alternate}
+#aura:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 9vmin 2.2vmin rgba(50,140,255,.78),inset 0 0 2.4vmin .5vmin rgba(190,240,255,.95)}
+#aura:after{content:"";position:absolute;inset:0;border-radius:46%;box-shadow:inset 0 0 7vmin 1.4vmin rgba(120,205,255,.6);opacity:0;animation:aurw 2.2s ease-in infinite;animation-play-state:paused}#aura.on:after{animation-play-state:running}
+#aura i{position:absolute;bottom:-14vmin;width:1.1vmin;height:17vmin;border-radius:50%;background:linear-gradient(to top,rgba(200,242,255,.95),rgba(70,160,255,.6) 45%,rgba(40,120,255,0));box-shadow:0 0 1.6vmin rgba(100,185,255,.85);opacity:0;animation:aurise 1.6s ease-in infinite;animation-play-state:paused}#aura.on i{animation-play-state:running}
+@keyframes aurp{from{opacity:.62}to{opacity:1}}@keyframes aurw{0%{transform:scale(1.5);opacity:0}55%{opacity:.85}100%{transform:scale(.94);opacity:0}}@keyframes aurise{0%{transform:translateY(0) scaleY(.5);opacity:0}16%{opacity:.95}100%{transform:translateY(-70vmin) scaleY(1.25);opacity:0}}
+#abov{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;overflow:hidden;transition:opacity .4s;background:radial-gradient(ellipse at 50% 50%,rgba(70,20,140,0) 0,rgba(44,10,104,.26) 38%,rgba(16,3,56,.66) 72%,rgba(3,0,16,.9) 100%)}#abov.on{opacity:1}
+#abov:before{content:"";position:absolute;left:50%;top:50%;width:118vmax;height:118vmax;margin:-59vmax 0 0 -59vmax;background:conic-gradient(rgba(150,70,255,0),rgba(150,70,255,.4) 26deg,rgba(60,150,255,0) 64deg,rgba(255,70,190,.3) 120deg,rgba(255,70,190,0) 164deg,rgba(80,110,255,.38) 214deg,rgba(80,110,255,0) 252deg,rgba(190,90,255,.32) 304deg,rgba(150,70,255,0));animation:abspace 26s linear infinite;animation-play-state:paused;will-change:transform}#abov.on:before{animation-play-state:running}
+#abov:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 34%,rgba(12,0,40,.3) 66%,rgba(0,0,0,.66) 100%)}
+#abov b{position:absolute;pointer-events:none}
+#abov .fl{inset:0;background:radial-gradient(circle at 50% 50%,#fff 0,rgba(214,176,255,.92) 18%,rgba(120,55,235,.62) 46%,rgba(60,10,140,0) 78%);opacity:0}#abov.on .fl{animation:abfl .9s ease-out}
+#abov .rg{left:50%;top:50%;width:64vmin;height:64vmin;margin:-32vmin 0 0 -32vmin;border-radius:50%;border:1.2vmin solid rgba(215,178,255,.9);box-shadow:0 0 4.5vmin 1.2vmin rgba(150,80,255,.85),inset 0 0 4.5vmin rgba(150,80,255,.7);opacity:0;animation:abring 2.6s ease-out infinite;animation-play-state:paused}#abov.on .rg{animation-play-state:running}#abov .r2{animation-delay:1.3s}
+#abov .dm{left:50%;top:50%;width:100vmin;height:100vmin;margin:-50vmin 0 0 -50vmin;border-radius:50%;border:3.2vmin solid rgba(235,215,255,.95);box-shadow:0 0 9vmin 3vmin rgba(160,90,255,.9);opacity:0}#abov.on .dm{animation:abdm .95s cubic-bezier(.1,.7,.3,1)}
+#abov .tt{left:0;right:0;top:30%;text-align:center;font:900 9.4vmin/1.04 system-ui,sans-serif;letter-spacing:.9vmin;color:#fff;text-shadow:0 0 1.6vmin #c9a2ff,0 0 4.5vmin #8244ff,0 .7vmin 0 #2a0a66;opacity:0}#abov.on .tt{animation:abtt 2.5s ease-out}
+#abov i{position:absolute;width:.9vmin;height:.9vmin;border-radius:50%;background:#f1e9ff;box-shadow:0 0 1.6vmin .4vmin #b58cff;animation:abtw 1.6s infinite alternate;animation-play-state:paused}#abov.on i{animation-play-state:running}#abov i.g{width:1.5vmin;height:1.5vmin;box-shadow:0 0 2.6vmin .8vmin #a77bff,0 0 .5vmin .1vmin #fff}
+#abfx{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;background:radial-gradient(ellipse at 50% 55%,rgba(205,170,255,.7) 0,rgba(140,80,245,.55) 28%,rgba(85,25,185,.4) 60%,rgba(35,0,95,.34) 100%)}#abfx.on{animation:abfx .45s ease-out}
+@keyframes abfx{0%{opacity:.9}100%{opacity:0}}@keyframes abfl{0%{opacity:1}100%{opacity:0}}@keyframes abring{0%{transform:scale(.15);opacity:.95}100%{transform:scale(2.7);opacity:0}}@keyframes abdm{0%{transform:scale(.08);opacity:1}100%{transform:scale(2.9);opacity:0}}@keyframes abtt{0%{opacity:0;transform:scale(2.5)}13%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.14)}}
+@keyframes abtw{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1.3)}}
+@keyframes abspace{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 #tst{position:fixed;left:50%;top:6vmin;transform:translateX(-50%);padding:1.6vmin 3vmin;background:rgba(20,30,45,.95);border:.5vmin solid #ffd84a;border-radius:1.6vmin;font-size:3.6vmin;z-index:30;pointer-events:none;text-align:center;max-width:calc(var(--W)*.90)}
 #png{position:fixed;left:4px;top:18px;font:11px monospace;color:#9fe;pointer-events:none;z-index:9}
 #fps{position:fixed;left:4px;top:4px;font:11px monospace;color:#0f0;pointer-events:none;z-index:9}
@@ -285,7 +294,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.14</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.15</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -388,7 +397,7 @@ html.lscp #rot{display:none}
 </div></div>
 <div id="rot">GIRE O APARELHO<br>PARA O MODO PAISAGEM</div>
 <div id="ld">CARREGANDO…</div>
-<div id="fps" class="hide"></div><div id="png" class="hide"></div><div id="tst" class="hide"></div><div id="abov"></div><div id="aura"></div>
+<div id="fps" class="hide"></div><div id="png" class="hide"></div><div id="tst" class="hide"></div><div id="abov"><b class="fl"></b><b class="dm"></b><b class="rg"></b><b class="rg r2"></b><b class="tt">EXPANSÃO<br>DE DOMÍNIO</b></div><div id="aura"></div><div id="abfx"></div>
 <script>
 'use strict';
 /* ===== núcleo: utilitários, matemática, ajustes, áudio ===== */
@@ -4867,7 +4876,7 @@ function abSpawn(o,kind,x,y,z,dx,dy,dz,vis){
  if(AB.pr.length>=8)AB.pr.shift();
  AB.pr.push({k:kind,o,x,y,z,px:x,py:y,pz:z,dx,dy,dz,t:0,hit:[],vis,cut:0,rot:rnd()*6});
  abGlow(x,y,z,ABK[kind].col,kind==='purple'?1.4:.7);
- if(kind==='purple'){abShock(x,y,z,[.82,.55,1],3.2,.55);abShock(x,y,z,[1,1,1],1.7,.3)}}
+ if(kind==='purple'){abShock(x,y,z,[.78,.5,1],4.6,.6);abShock(x,y,z,[.5,.75,1],2.6,.38)}}
 function abDomain(a,w,vis){
  const v=a.opp;AB.dom={o:a,v,t:0,dur:4.2,tk:.5,vis};
  if(v&&v.alive&&!v.net&&(!vis||v===PL)){v.domT=4.2;v.vx=v.vz=0;v.abMv=null}
@@ -4908,7 +4917,7 @@ function abUpdate(dt){
  AB.t+=dt;
  for(const a of ACT){
   if(a.abT)for(const k in a.abT)if(a.abT[k]>0)a.abT[k]=Math.max(0,a.abT[k]-dt);
-  if(a.abCh){if(!a.alive)a.abCh=null;else{const c=a.abCh;c.t+=dt;if(c.w.ab==='purple'&&!c.m&&c.t>=c.dur*ABUM){c.m=1;sfx_(a,'abm',.9);SHK=Math.max(SHK,a.human?.35:.1)}if(c.t>=c.dur){const w=c.w;a.abCh=null;if(!a.net)abRelease(a,w)}}}}
+  if(a.abCh){if(!a.alive)a.abCh=null;else{const c=a.abCh;c.t+=dt;if(c.w.ab==='purple'&&!c.m&&c.t>=c.dur*ABUM){c.m=1;sfx_(a,'abm',.9);SHK=Math.max(SHK,a.human?.6:.15);if(a.human)abFlash()}if(c.t>=c.dur){const w=c.w;a.abCh=null;if(!a.net)abRelease(a,w)}}}}
  for(let i=AB.pr.length-1;i>=0;i--){const p=AB.pr[i],K=ABK[p.k];p.t+=dt;p.rot+=dt*9;let end=false;
   const step=K.v*dt,n=Math.max(1,Math.ceil(step/.5)),sd=step/n;
   for(let s=0;s<n&&!end;s++){
@@ -4938,7 +4947,11 @@ function abUpdate(dt){
  if(AB.dirty){AB.rebT-=dt;if(AB.rebT<=0){AB.rebT=.1;abRebuild()}}}
 function abHud(){const c=PL&&PL.abT?PL.abT[PL.w.id]:0;return PL&&PL.abCh?'...':c>0?c.toFixed(1)+'s':'PRONTO'}
 /* estrelas da tela do domínio */
-function abStars(){const e=$('abov');if(!e||e.children.length)return;const n=(typeof QA==='number'&&QA<2)?22:34;for(let i=0;i<n;i++){const s=document.createElement('i');s.style.left=(rnd()*100)+'%';s.style.top=(rnd()*100)+'%';s.style.animationDelay=(rnd()*1.6)+'s';s.style.animationDuration=(.9+rnd()*1.8)+'s';e.appendChild(s)}}
+function abStars(){const e=$('abov');if(!e||e.querySelector('i'))return;const n=(typeof QA==='number'&&QA<2)?24:36;
+ for(let i=0;i<n;i++){const t=document.createElement('i');if(i%5===0)t.className='g';t.style.left=(rnd()*100)+'%';t.style.top=(rnd()*100)+'%';t.style.animationDelay=(rnd()*1.6)+'s';t.style.animationDuration=(.8+rnd()*1.8)+'s';e.appendChild(t)}
+ const au=$('aura');if(au&&!au.children.length)for(let i=0;i<18;i++){const t=document.createElement('i'),side=i%3;t.style.left=(side===0?rnd()*14:side===1?86+rnd()*14:rnd()*100)+'%';t.style.animationDelay=(-rnd()*1.6)+'s';t.style.animationDuration=(1.2+rnd()*1.1)+'s';t.style.height=(11+rnd()*10)+'vmin';au.appendChild(t)}}
+/* clarão violeta na tela quando as duas esferas se fundem */
+function abFlash(){const e=$('abfx');if(!e)return;e.className='';void e.offsetWidth;e.className='on'}
 /* início da rodada / troca de mapa */
 function abReset(){abStars();AB.pr.length=0;AB.fl.length=0;AB.rg.length=0;AB.dom=null;AB.dirty=0;const e=$('abov');if(e)e.className='';
  for(const a of ACT){a.abT={};a.abCh=null;a.abMv=null;a.domT=0}
@@ -4986,51 +4999,86 @@ function netAbRx(m){
  if(w.ab==='domain')abDomain(BOT,w,true);else abSpawn(BOT,w.ab,m.x,m.y,m.z,m.dx/l,m.dy/l,m.dz/l,true)}
 
 /* ---------- desenho (aditivo): esferas, raio, anéis, domínio ---------- */
-function abOrb(q,x,y,z,c,k,al,rr,uu){
- q=puffT(GB,q,x,y,z,k*2.1,rr,uu,c[0]*.6,c[1]*.6,c[2]*.6,al*.45);
- q=puffT(GB,q,x,y,z,k*1.25,rr,uu,c[0],c[1],c[2],al*.8);
- return puffT(GB,q,x,y,z,k*.62,rr,uu,Math.min(1,c[0]*.4+.6),Math.min(1,c[1]*.4+.6),Math.min(1,c[2]*.4+.6),al)}
-/* esfera roxa: halo violeta aditivo + corpo sólido (mistura normal) para não virar branco em mapa claro */
-const ABSOL=[];
+function abOrb(q,x,y,z,c,k,al,rr,uu){ /* esfera colorida nítida: não vira branco em mapa claro */
+ abSolid(x,y,z,k*2.3,rr,uu,c[0],c[1],c[2],al*.4,0);
+ abSolid(x,y,z,k*1.2,rr,uu,c[0]*.85,c[1]*.85,c[2]*.85,al*.97,.85);
+ abSolid(x,y,z,k*.62,rr,uu,Math.min(1,c[0]*.45+.55),Math.min(1,c[1]*.45+.55),Math.min(1,c[2]*.45+.55),al*.95,.3);
+ return q}
+/* ---- formas nítidas para os efeitos (disco e anel, sempre viradas para a câmera ou num plano dado) ---- */
+const ABC=[],ABS=[];for(let i=0;i<=28;i++){ABC.push(Math.cos(i/28*TAU));ABS.push(Math.sin(i/28*TAU))}
+function abDisc(buf,o,x,y,z,k,rr,uu,r,g,b,a,e){ /* 14 lados; borda com alpha a*e (0 = macio, perto de 1 = borda nítida) */
+ const ea=a*(e||0);let px=x+rr[0]*k,py=y+rr[1]*k,pz=z+rr[2]*k;
+ for(let i=2;i<=28;i+=2){const c=ABC[i]*k,s=ABS[i]*k,nx=x+rr[0]*c+uu[0]*s,ny=y+rr[1]*c+uu[1]*s,nz=z+rr[2]*c+uu[2]*s;
+  o=vtx(buf,o,x,y,z,r,g,b,a);o=vtx(buf,o,px,py,pz,r,g,b,ea);o=vtx(buf,o,nx,ny,nz,r,g,b,ea);px=nx;py=ny;pz=nz}
+ return o}
+function abRing(buf,o,x,y,z,R,w,e1,e2,r,g,b,a){ /* anel: alpha máximo em R, some em R±w; fica no plano de e1,e2 */
+ const R0=Math.max(0,R-w),R1=R+w;let ax=e1[0],ay=e1[1],az=e1[2];
+ for(let i=1;i<=28;i++){const c=ABC[i],s=ABS[i],bx=e1[0]*c+e2[0]*s,by=e1[1]*c+e2[1]*s,bz=e1[2]*c+e2[2]*s;
+  o=vtx(buf,o,x+ax*R0,y+ay*R0,z+az*R0,r,g,b,0);o=vtx(buf,o,x+ax*R,y+ay*R,z+az*R,r,g,b,a);o=vtx(buf,o,x+bx*R,y+by*R,z+bz*R,r,g,b,a);
+  o=vtx(buf,o,x+ax*R0,y+ay*R0,z+az*R0,r,g,b,0);o=vtx(buf,o,x+bx*R,y+by*R,z+bz*R,r,g,b,a);o=vtx(buf,o,x+bx*R0,y+by*R0,z+bz*R0,r,g,b,0);
+  o=vtx(buf,o,x+ax*R,y+ay*R,z+az*R,r,g,b,a);o=vtx(buf,o,x+ax*R1,y+ay*R1,z+az*R1,r,g,b,0);o=vtx(buf,o,x+bx*R1,y+by*R1,z+bz*R1,r,g,b,0);
+  o=vtx(buf,o,x+ax*R,y+ay*R,z+az*R,r,g,b,a);o=vtx(buf,o,x+bx*R1,y+by*R1,z+bz*R1,r,g,b,0);o=vtx(buf,o,x+bx*R,y+by*R,z+bz*R,r,g,b,a);
+  ax=bx;ay=by;az=bz}
+ return o}
+/* camada sólida (mistura normal): não vira branco em mapa claro. w>0 = anel */
+const ABSOL=[];let ABSV=0;
+function abSolid(x,y,z,k,rr,uu,r,g,b,a,e,w){const c=w>0?340:44;if(ABSV+c>8200)return;ABSV+=c;ABSOL.push([x,y,z,k,rr,uu,r,g,b,a,e||0,w||0])}
+/* esfera roxa: halo violeta + corpo escuro nítido + miolo claro + aro brilhante */
 function abOrbP(q,x,y,z,k,al,rr,uu){
- q=puffT(GB,q,x,y,z,k*2.2,rr,uu,.34,.08,.7,al*.55);
- if(ABSOL.length<20){ABSOL.push([x,y,z,k*1.05,rr,uu,.36,.09,.9,al*.94]);ABSOL.push([x,y,z,k*.55,rr,uu,.64,.38,1,al*.9])}
+ abSolid(x,y,z,k*2.5,rr,uu,.42,.1,.95,al*.5,0);
+ abSolid(x,y,z,k,rr,uu,.22,.04,.58,al*.97,.88);abSolid(x,y,z,k*.78,rr,uu,.48,.16,.95,al*.95,.55);
+ abSolid(x,y,z,k*.46,rr,uu,.84,.66,1,al*.95,.3);abSolid(x,y,z,k*.2,rr,uu,1,.96,1,al*.9,0);
+ abSolid(x,y,z,k*1.04,rr,uu,.92,.8,1,al,0,k*.07);
  return q}
 function abDrawPass(q){
  const ns=ABSOL.length;if(q<=0&&!ns)return;gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(UL.uMode,2);gl.uniform2f(UL.uFog,1e5,2e5);gl.bindBuffer(gl.ARRAY_BUFFER,vbF);
  if(q>0){gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,q));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,q/STR)}
- if(ns){let o=0;for(const s of ABSOL)o=puffT(GB,o,s[0],s[1],s[2],s[3],s[4],s[5],s[6],s[7],s[8],s[9]);ABSOL.length=0;
+ if(ns){let o=0;for(const s of ABSOL)o=s[11]>0?abRing(GB,o,s[0],s[1],s[2],s[3],s[11],s[4],s[5],s[6],s[7],s[8],s[9]):abDisc(GB,o,s[0],s[1],s[2],s[3],s[4],s[5],s[6],s[7],s[8],s[9],s[10]);ABSOL.length=0;ABSV=0;
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bufferSubData(gl.ARRAY_BUFFER,0,GB.subarray(0,o));attr(vbF);gl.drawArrays(gl.TRIANGLES,0,o/STR)}
  gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE)}
 /* esfera carregando na mão (também usada em primeira pessoa) */
 function abChargeOrb(q,a,x,y,z,t,rr,uu,sc){
- const w=a.w,c=w.cc||[1,1,1],ch=a.abCh,u=ch?clamp(ch.t/ch.dur,0,1):0,s=sc||1;
+ const w=a.w,c=w.cc||[1,1,1],ch=a.abCh,u=ch?clamp(ch.t/ch.dur,0,1):0,s0=sc||1,s=s0;
  const ring=(an,r0)=>[Math.cos(an)*r0,Math.sin(an)*r0];
  if(ch&&w.ab==='purple'){
   const at=(a1,b1)=>[x+rr[0]*a1+uu[0]*b1,y+rr[1]*a1+uu[1]*b1,z+rr[2]*a1+uu[2]*b1];
-  if(u<ABUM){ /* azul e vermelha vêm uma de cada lado, se aproximam cada vez mais rápido, soltando faíscas */
-   const k=u/ABUM,e=k*k*k,sep=(.5*(1-e)+.03)*s,wb=Math.sin(t*16)*.02*s*(1-k),L=at(-sep,wb),R=at(sep,-wb);
-   q=abOrb(q,L[0],L[1],L[2],ABK.blue.col,(.1+.035*e)*s,.95,rr,uu);
-   q=abOrb(q,R[0],R[1],R[2],ABK.red.col,(.1+.035*e)*s,.95,rr,uu);
-   for(let i=0;i<5;i++){const f=(i+.5)/5,j=(abHs(Math.floor(t*30)+i*7.3)-.5)*.1*s*(.4+k),P=at(-sep+2*sep*f,j);q=puffT(GB,q,P[0],P[1],P[2],.02*s*(1+k),rr,uu,.85,.8,1,.3+.55*k)}
-   for(let i=0;i<6;i++){const ph=(t*1.8+i/6)%1,P=at(Math.cos(t*6+i*1.047)*(.5*(1-ph)+.03)*s,Math.sin(t*6+i*1.047)*(.5*(1-ph)+.03)*s);q=puffT(GB,q,P[0],P[1],P[2],.02*s,rr,uu,.9,.85,1,ph*.8*Math.min(1,k*8))}}
-  else{ /* choque: clarão, a esfera roxa nasce no meio, anel de onda e faíscas elétricas em volta */
-   const v=(u-ABUM)/(1-ABUM);
-   q=puffT(GB,q,x,y,z,(.3*(1-v)+.08)*s,rr,uu,.7,.4,1,.6*Math.pow(1-v,2.4));
-   q=abOrbP(q,x,y,z,(.07+.15*Math.min(1,v*2.5))*s,.95,rr,uu);
-   const rad=(.1+.75*Math.sqrt(v))*s,al=.9*(1-v)*(1-v);
-   for(let i=0;i<14;i++){const an=i*TAU/14,P=at(Math.cos(an)*rad,Math.sin(an)*rad);q=puffT(GB,q,P[0],P[1],P[2],.035*s,rr,uu,.8,.6,1,al)}
-   for(let i=0;i<8;i++){const sd=Math.floor(t*22)+i*3.1,an=abHs(sd)*TAU,rd=(.12+.3*abHs(sd+1.7))*s,P=at(Math.cos(an)*rd,Math.sin(an)*rd);q=puffT(GB,q,P[0],P[1],P[2],.02*s,rr,uu,.92,.88,1,.9)}}}
+  const BL=ABK.blue.col,RD=ABK.red.col;
+  if(u<ABUM){ /* azul e vermelha giram uma em volta da outra e se aproximam cada vez mais rápido, com rastro e relâmpagos */
+   const k=u/ABUM,sp=kk=>(.52*(1-kk*kk)+.06)*s,an=kk=>kk*7.5+t*1.5,rad=(.12+.07*k)*s;
+   for(let j=6;j>=1;j--){const kj=Math.max(0,k-j*.028),sj=sp(kj),aj=an(kj),c1=Math.cos(aj)*sj,s1=Math.sin(aj)*sj,f=1-j/7,A=at(-c1,-s1),B2=at(c1,s1);
+    abSolid(A[0],A[1],A[2],rad*f*1.15,rr,uu,BL[0],BL[1],BL[2],.55*f,0);abSolid(B2[0],B2[1],B2[2],rad*f*1.15,rr,uu,RD[0],RD[1],RD[2],.55*f,0)}
+   const sj=sp(k),aj=an(k),cx=Math.cos(aj),sx=Math.sin(aj),L=at(-cx*sj,-sx*sj),R=at(cx*sj,sx*sj);
+   abSolid(L[0],L[1],L[2],rad*2.4,rr,uu,.2,.5,1,.5,0);abSolid(R[0],R[1],R[2],rad*2.4,rr,uu,1,.2,.15,.5,0);
+   abSolid(L[0],L[1],L[2],rad,rr,uu,.1,.42,1,.97,.9);abSolid(L[0],L[1],L[2],rad*.5,rr,uu,.75,.92,1,.95,.3);
+   abSolid(R[0],R[1],R[2],rad,rr,uu,1,.12,.1,.97,.9);abSolid(R[0],R[1],R[2],rad*.5,rr,uu,1,.76,.62,.95,.3);
+   if(k>.15)for(let h=0;h<2;h++)for(let i=1;i<=7;i++){const f=i/8,sd=Math.floor(t*28)+i*3.7+h*11.3,off=(abHs(sd)-.5)*.55*s*Math.min(1,sj*2.2+.1)*Math.sin(f*PI),al=(-1+2*f)*sj,P=at(cx*al-sx*off,sx*al+cx*off);
+    q=puffT(GB,q,P[0],P[1],P[2],.028*s*(1+k),rr,uu,.88,.86,1,.5+.45*k)}
+   for(let i=0;i<16;i++){const ph=(t*1.6+i/16)%1,ag=i*2.4+ph*3.2,r0=(1.15*(1-ph)+.08)*s,P=at(Math.cos(ag)*r0,Math.sin(ag)*r0),c=(i&1)?BL:RD;
+    q=puffT(GB,q,P[0],P[1],P[2],.03*s,rr,uu,c[0]*.5+.5,c[1]*.5+.5,c[2]*.5+.5,ph*.85*Math.min(1,k*6))}
+   abSolid(x,y,z,(.15+.4*k)*s,rr,uu,.5,.18,1,.08+.28*k*k,0)}
+  else{ /* choque: clarão violeta, esfera nítida, três ondas (roxa, azul, vermelha) e raios elétricos */
+   const v=(u-ABUM)/(1-ABUM),s=s0*.64,rs=(.1+.27*Math.min(1,v*3.2))*s;
+   abSolid(x,y,z,(.9+1.1*v)*s,rr,uu,.66,.4,1,.55*Math.pow(1-v,2.4),0);
+   q=abOrbP(q,x,y,z,rs,.98,rr,uu);
+   const wc=[[.72,.42,1],[.42,.7,1],[1,.42,.62]];
+   for(let i=0;i<3;i++){const vv=clamp(v*1.35-i*.2,0,1);if(vv<=0||vv>=1)continue;abSolid(x,y,z,(.2+1.35*Math.sqrt(vv))*s,rr,uu,wc[i][0],wc[i][1],wc[i][2],.9*(1-vv)*(1-vv),0,(.05+.09*vv)*s)}
+   const sdb=Math.floor(t*20);
+   for(let i=0;i<9;i++){const an2=i*TAU/9+abHs(sdb+i*1.7)*.6,ca=Math.cos(an2),sa=Math.sin(an2),len=(.25+1.05*Math.min(1,v*1.6))*s;
+    for(let j=1;j<=6;j++){const f=j/6,rd=rs+len*f,off=(abHs(sdb*3+i*9.1+j*2.3)-.5)*.14*s*f,P=at(ca*rd-sa*off,sa*rd+ca*off);
+     q=puffT(GB,q,P[0],P[1],P[2],.03*s*(1.2-f*.6),rr,uu,.95,.9,1,.92*(1-v*.5)*(1-f*.35))}}
+   for(let i=0;i<10;i++){const sd=i*7.1,an3=abHs(sd)*TAU,rd=rs+(.2+abHs(sd+1)*.9)*Math.min(1,v*1.8)*s,P=at(Math.cos(an3)*rd,Math.sin(an3)*rd);
+    q=puffT(GB,q,P[0],P[1],P[2],.022*s,rr,uu,.9,.8,1,.9*(1-v))}}}
  else if(ch&&w.ab==='domain'){q=abOrb(q,x,y,z,c,(.07+.1*u)*s,.9,rr,uu);for(let i=0;i<5;i++){const e=ring(t*5+i*1.2566,.22*(.4+u)*s);q=puffT(GB,q,x+rr[0]*e[0]+uu[0]*e[1],y+rr[1]*e[0]+uu[1]*e[1],z+rr[2]*e[0]+uu[2]*e[1],.03*s,rr,uu,1,.9,1,.9)}}
- else q=abOrb(q,x,y,z,c,(.1+.012*Math.sin(t*10))*s,.95,rr,uu);
+ else q=abOrb(q,x,y,z,c,(.075+.01*Math.sin(t*10))*s,.95,rr,uu);
  return q}
 function abHeld(cam,B,t,mz){
- const a=cam.own;if(!a||!a.w||!a.w.ab||!mz)return;let q=abChargeOrb(0,a,mz[0],mz[1],mz[2],t,B.r,B.u,a.w.ab==='purple'?.55:.4);abDrawPass(q)}
+ const a=cam.own;if(!a||!a.w||!a.w.ab||!mz)return;let q=abChargeOrb(0,a,mz[0],mz[1],mz[2],t,B.r,B.u,a.w.ab==='purple'?.8:.4);abDrawPass(q)}
 function abWorld(cam,B,t){
  const rr=B.r,uu=B.u,QL=typeof QA==='number'?QA:2;let q=0;const cap=STR*7000;
  for(const p of AB.pr){if(q>cap)break;const K=ABK[p.k],c=K.col,dc=Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z),fd=p.o===cam.own?clamp((dc-1.2)/5,.1,1):1;
   if(p.k==='purple'){
    q=abOrbP(q,p.x,p.y,p.z,1.25,fd,rr,uu);
+   for(let i=0;i<2;i++)q=abRing(GB,q,p.x,p.y,p.z,1.25*(1.6+.35*i+.12*Math.sin(p.t*8+i*2)),.11,rr,uu,.7,.45,1,.6*fd*(i?.7:1));
    for(let i=0;i<(QL>=2?7:4);i++){const sd=Math.floor(p.t*24)+i*5.3,a1=abHs(sd)*TAU,a2=abHs(sd+2.1)*PI-PI/2,rd=1.1+1.1*abHs(sd+4.4);q=puffT(GB,q,p.x+Math.cos(a1)*Math.cos(a2)*rd,p.y+Math.sin(a2)*rd,p.z+Math.sin(a1)*Math.cos(a2)*rd,.07+.05*abHs(sd+8),rr,uu,.9,.85,1,.85*fd)}
    for(let i=1;i<=9;i++){const d=i*.95,f=1-i/10;q=puffT(GB,q,p.x-p.dx*d,p.y-p.dy*d,p.z-p.dz*d,1.7*f+.2,rr,uu,c[0]*.85,c[1]*.6,c[2]*.9,.38*f*fd)}
    const nr=QL>=2?8:5;for(let i=0;i<nr;i++){const an=p.rot+i*TAU/nr,rd=1.55+.25*Math.sin(p.rot*.7+i);
@@ -5041,16 +5089,23 @@ function abWorld(cam,B,t){
    q=abOrb(q,p.x,p.y,p.z,c,.55,fd,rr,uu);
    for(let i=1;i<=5;i++){const d=i*.5,f=1-i/6;q=puffT(GB,q,p.x-p.dx*d,p.y-p.dy*d,p.z-p.dz*d,.55*f+.05,rr,uu,c[0],c[1],c[2],.4*f*fd)}
    for(let i=0;i<3;i++){const an=p.rot+i*2.0944;q=puffT(GB,q,p.x+(rr[0]*Math.cos(an)+uu[0]*Math.sin(an))*.8,p.y+(rr[1]*Math.cos(an)+uu[1]*Math.sin(an))*.8,p.z+(rr[2]*Math.cos(an)+uu[2]*Math.sin(an))*.8,.07,rr,uu,1,1,1,.8)}}}
- for(const g of AB.rg){if(q>cap)break;const u=g.t/g.max,rad=g.R*Math.sqrt(u),al=.85*(1-u)*(1-u);for(let i=0;i<18;i++){const an=i*TAU/18+g.t*2,cx=Math.cos(an)*rad,cy=Math.sin(an)*rad;q=puffT(GB,q,g.x+rr[0]*cx+uu[0]*cy,g.y+rr[1]*cx+uu[1]*cy,g.z+rr[2]*cx+uu[2]*cy,.12+.14*(1-u),rr,uu,g.c[0],g.c[1],g.c[2],al)}}
+ for(const g of AB.rg){if(q>cap)break;const u=g.t/g.max,rad=g.R*Math.sqrt(u);q=abRing(GB,q,g.x,g.y,g.z,rad,.1+.14*(1-u),rr,uu,g.c[0],g.c[1],g.c[2],.9*(1-u)*(1-u))}
  for(const f of AB.fl){if(q>cap)break;const u=f.t/f.max,k=f.k*(.4+u*1.4);q=puffT(GB,q,f.x,f.y,f.z,k,rr,uu,f.c[0],f.c[1],f.c[2],.9*(1-u))}
  /* esfera carregando na mão dos outros jogadores */
  for(const a of ACT){if(!a.alive||a===cam.own||!a.w||!a.w.ab||q>cap)continue;const Bb=camBasis(a.yaw,a.pitch);
   q=abChargeOrb(q,a,a.x+Bb.f[0]*.55+Bb.r[0]*.34,a.y+1.2+Bb.f[1]*.3,a.z+Bb.f[2]*.55+Bb.r[2]*.34,t,rr,uu)}
- /* domínio: estrelas girando em volta do prisioneiro e do lançador */
- const dm=AB.dom;if(dm&&dm.v){const k=clamp(dm.t/.5,0,1)*clamp((dm.dur-dm.t)/.5,0,1),n=QL>=2?26:14;
-  for(let i=0;i<n;i++){const an=AB.t*1.4+i*TAU/n,rd=2.6+Math.sin(AB.t*2+i)*.5,y=dm.v.y+.2+((i*.37+AB.t*.6)%2.4);
-   q=puffT(GB,q,dm.v.x+Math.cos(an)*rd,y,dm.v.z+Math.sin(an)*rd,.09+.04*Math.sin(i*3+AB.t*6),rr,uu,.85,.6,1,.85*k)}
-  q=puffT(GB,q,dm.v.x,dm.v.y+1.0,dm.v.z,2.2,rr,uu,.35,.12,.7,.35*k)}
+ /* domínio: barreira de luz no chão (anéis e colunas) cercando os dois, com estrelas girando em volta do prisioneiro */
+ const dm=AB.dom;if(dm&&dm.v&&q<cap){const ent=clamp(dm.t/.7,0,1),k=ent*clamp((dm.dur-dm.t)/.5,0,1),o2=dm.o,v2=dm.v;
+  const mx=(o2.x+v2.x)/2,mz=(o2.z+v2.z)/2,my=Math.min(o2.y,v2.y)+.06,Rd=(7+Math.hypot(o2.x-v2.x,o2.z-v2.z)/2)*(1-Math.pow(1-ent,3)),E1=[1,0,0],E2=[0,0,1];
+  abSolid(mx,my,mz,Rd,E1,E2,.5,.2,1,.9*k,0,.85);abSolid(mx,my,mz,Rd*.62,E1,E2,.62,.34,1,.6*k,0,.4);
+  q=abRing(GB,q,mx,my+.04,mz,Rd,.2,E1,E2,.9,.78,1,.75*k);q=abRing(GB,q,mx,my+.04,mz,Rd*.3,.16,E1,E2,.9,.75,1,.45*k);
+  const nc=QL>=2?12:8;
+  for(let i=0;i<nc;i++){const an=AB.t*.45+i*TAU/nc,cx=mx+Math.cos(an)*Rd,cz=mz+Math.sin(an)*Rd;
+   for(let j=0;j<4;j++){const f=(j+((AB.t*1.1+i*.37)%1))/4;abSolid(cx,my+f*4.2,cz,.7*(1-f*.5),rr,uu,.6,.3,1,.6*k*(1-f),0)}}
+  const n=QL>=2?26:14;
+  for(let i=0;i<n;i++){const an=AB.t*1.4+i*TAU/n,rd=2.6+Math.sin(AB.t*2+i)*.5,y=v2.y+.2+((i*.37+AB.t*.6)%2.4);
+   q=puffT(GB,q,v2.x+Math.cos(an)*rd,y,v2.z+Math.sin(an)*rd,.1+.05*Math.sin(i*3+AB.t*6),rr,uu,.85,.6,1,.9*k)}
+  q=puffT(GB,q,v2.x,v2.y+1.0,v2.z,2.4,rr,uu,.4,.14,.8,.4*k)}
  abDrawPass(q)}
 
 /* ===== fluxo do jogo, HUD, menus ===== */
