@@ -297,7 +297,7 @@ html.lscp #rot{display:none}
  <div class="sub" id="olS">Jogue 1x1 contra uma pessoa de verdade</div>
  <div id="olMain"><button class="btn g" id="oC" style="font-size:4.8vmin;padding:2.2vmin">CRIAR SALA</button>
   <div class="row"><button class="btn s" id="oJ">ENTRAR COM CÓDIGO</button><button class="btn s" id="oQ">PARTIDA RÁPIDA</button></div>
-  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.17</div>
+  <div id="olR">REGRAS DA SALA (valem para quem cria) · v11.18</div>
   <div class="row"><button class="btn s" id="oMp" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oMd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button><button class="btn s" id="oRd" style="font-size:2.8vmin;padding:1.5vmin .6vmin"></button></div></div>
  <div id="olW" class="hide"><div id="olCode"></div></div>
  <div id="olK" class="hide"><div id="olIn">_ _ _ _ _</div>
@@ -5008,9 +5008,12 @@ function abAura(){const on=S.sk===SKFE&&PL.alive&&(ST==='fight'||ST==='count')?1
   if(rdy&&vis&&dist>=ab.amin&&dist<=ab.rng-1)return 2;
   if(want===2){const am0=a.slot===0?a.ammo:a.am[0];return am0>0?0:1}
   return want}}
-/* bots sorteiam as técnicas só de vez em quando */
-{const _sl=setLoadout;setLoadout=function(a,lo){if(lo[2]===18)lo=a===PL?[14,15,16,17]:[lo[0],lo[1],14+((rnd()*4)|0),lo[3]];
- else if(!AB.keep&&a!==PL&&!a.human&&lo[2]>=14&&rnd()>.5){lo=lo.slice();lo[2]=[5,7,12][(rnd()*3)|0]}return _sl(a,lo)}}
+/* os poderes são SÓ do ADM: bots nunca ficam com eles e, sem a senha de ADM criada, nem o jogador (AB.keep = gancho dos testes) */
+{const _sl=setLoadout;setLoadout=function(a,lo){
+ if(a===PL){if(!S.ap)lo=lo.map((i,k)=>i>=14?[0,6,5,8][k]:i);else if(lo[2]===18)lo=[14,15,16,17]}
+ else if(!AB.keep){if(lo.some(i=>i>=14))lo=lo.map((i,k)=>i>=14?(k===2?[5,7,12][(rnd()*3)|0]:[0,6,5,8][k]):i)}
+ else if(lo[2]===18)lo=[lo[0],lo[1],14+((rnd()*4)|0),lo[3]];
+ return _sl(a,lo)}}
 
 /* ---------- rede: o outro lado só desenha e aplica o empurrão em si mesmo ---------- */
 function netAbRx(m){
@@ -5181,7 +5184,7 @@ onHit=(t,src,dmg,head)=>{if(head&&src===PL&&t!==PL)chAdd(0,1);
   const dx=src.x-t.x,dz=src.z-t.z,B=camBasis(t.yaw,0);const fw=dx*B.f[0]+dz*B.f[2],rt=dx*B.r[0]+dz*B.r[2];$('ind').style.transform='rotate('+Math.atan2(rt,fw)*180/PI+'deg)';$('ind').style.opacity=1;indT=.9}}
 onKill=(t,src,head)=>{hudKill(t,src,head);if(t.human)sfx('die');else if(src.human){sfx(head?'killh':'kill',1)}
  if(!t.human&&S.bl){const dx=t.x-src.x,dz=t.z-src.z,l=Math.hypot(dx,dz)||1;fxBlood(t.x,t.y+(head?1.58:1.1),t.z,dx/l,.3,dz/l,head?60:42,1.2)}};
-const myLo=()=>CATS.map((c,i)=>c[((S['l'+i]|0)%c.length+c.length)%c.length]),randLo=()=>CATS.map(c=>c[rnd()*c.length|0]);
+const myLo=()=>CATS.map((c,i)=>c[((S['l'+i]|0)%c.length+c.length)%c.length]),randLo=()=>CATS.map(c=>{const d=c.filter(i=>i<14);return d[rnd()*d.length|0]});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 /* ===== equipes 2v2 / 3v3 (só offline) ===== */
 const EXTRA=[];
