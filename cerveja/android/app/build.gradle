@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'br.monitorcerveja'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'br.monitorcerveja'
+        minSdk 21
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName ('1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0'))
+    }
+    signingConfigs {
+        debug {
+            storeFile file('cerveja.keystore')
+            storePassword 'cerveja123'
+            keyAlias 'cerveja'
+            keyPassword 'cerveja123'
+        }
+    }
+    lint { abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }

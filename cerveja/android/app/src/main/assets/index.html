@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monitor de cerveja</title>
+<meta name="claude:search" content="App de acompanhamento de consumo de cerveja no celular. Registra cada lata, garrafa ou chope e mostra por dia e por mês a quantidade, as calorias, o gasto em reais e quantos minutos de caminhada compensam. Tem metas, gráfico do mês e backup. Parecido com um diário de consumo ou controle de gastos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: coluna única de celular, resumo grande no topo, abas fixas embaixo */
+:root{--bg:#f3f4f2;--card:#fff;--ink:#1b2321;--mute:#5d6a66;--line:#dfe4e1;--accent:#b8650a;--accent-ink:#fff;--accent-soft:#fbead2;--good:#2b7a57;--bad:#b83a2c;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--card:#1b2220;--ink:#eaf0ed;--mute:#9aa8a3;--line:#2c3532;--accent:#f0a53a;--accent-ink:#1b1204;--accent-soft:#3a2a10;--good:#58c28f;--bad:#f0705f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121715;--card:#1b2220;--ink:#eaf0ed;--mute:#9aa8a3;--line:#2c3532;--accent:#f0a53a;--accent-ink:#1b1204;--accent-soft:#3a2a10;--good:#58c28f;--bad:#f0705f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:560px;margin:0 auto;padding:16px 16px calc(150px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.top h1{font-size:1.45rem;font-weight:800}
+.top .sub{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.hero{background:var(--accent);color:var(--accent-ink);border:none}
+.hero .big{font-family:var(--display);font-weight:800;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums}
+.hero .lbl{opacity:.85;font-size:.95rem}
+.hero .row{display:flex;gap:20px;margin-top:10px;flex-wrap:wrap}
+.hero .row b{font-family:var(--display);font-size:1.25rem;display:block;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:currentColor;border-radius:6px}
+.status{margin-top:8px;font-size:.92rem;font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.tile .k{color:var(--mute);font-size:.85rem}
+.tile .v{font-family:var(--display);font-weight:800;font-size:1.5rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{color:var(--mute);font-size:.82rem}
+h2{font-size:1.1rem;margin-bottom:10px}
+.walk .nums{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.walk .nums b{font-family:var(--display);font-size:1.6rem;display:block;font-variant-numeric:tabular-nums}
+.walk .nums span{color:var(--mute);font-size:.85rem}
+.walk .prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 10px}
+.walk .prog i{display:block;height:100%;background:var(--good)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;font-weight:700}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.warn{color:var(--bad);border-color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:none}
+.list .t{flex:1;min-width:0}
+.list .t b{display:block}
+.list .t span{color:var(--mute);font-size:.85rem}
+.list .r{text-align:right;font-variant-numeric:tabular-nums;font-size:.9rem}
+.x{border:none;background:none;color:var(--mute);padding:8px;min-width:44px;min-height:44px;border-radius:10px;font-weight:700}
+.x.on{color:var(--bad);background:var(--accent-soft)}
+.empty{color:var(--mute);padding:6px 0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav .in{display:flex;width:100%;max-width:560px}
+.nav button{flex:1;border:none;background:none;color:var(--mute);padding:14px 4px;font-weight:700;min-height:52px}
+.nav button[aria-current="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.fab{position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:6;border:none;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;padding:0 22px;min-height:52px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mnav h2{margin:0;text-transform:capitalize}
+.chart{display:flex;align-items:flex-end;gap:2px;height:130px;position:relative;border-bottom:1px solid var(--line)}
+.chart .c{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;background:none;border:none;padding:0}
+.chart .c i{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:0}
+.chart .c.sel i{background:var(--ink)}
+.chart .c.over i{background:var(--bad)}
+.chart .lim{position:absolute;left:0;right:0;border-top:2px dashed var(--good);pointer-events:none}
+.axis{display:flex;gap:2px;margin-top:4px;color:var(--mute);font-size:.7rem}
+.axis span{flex:1;text-align:center;min-width:0}
+.pick{margin-top:10px;color:var(--mute);font-size:.9rem;min-height:1.3em}
+label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 4px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:110px;font-size:.8rem}
+.hint{color:var(--mute);font-size:.82rem;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.4rem;font-weight:800}
+.step output{min-width:36px;text-align:center;font-family:var(--display);font-size:1.5rem;font-weight:800}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-card{background:var(--card);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.prev{background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:.92rem}
+.rw{display:grid;grid-template-columns:1fr 92px auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rw .rn span{display:block;color:var(--mute);font-size:.8rem}.rw .step{gap:6px}.rw .step button{width:44px;height:44px}.rw .step output{min-width:24px;font-size:1.25rem}.rw .sub{grid-column:1/-1}.note{color:var(--mute);font-size:.82rem;margin-top:14px}
+</style>
+<main id="app" aria-live="polite"></main>
+<button class="fab" id="fab" type="button">+ Registrar</button>
+<nav class="nav"><div class="in" id="nav"></div></nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Registrar cerveja">
+    <h2 id="f-title">Registrar cerveja</h2>
+    <div class="hint" style="margin:0 0 4px">Some quantas de cada tipo precisar. Preencha o preço de cada uma.</div>
+    <div id="f-rows"></div>
+    <div class="two">
+      <div><label for="f-abv">Teor alcoólico (%)</label><input id="f-abv" type="number" inputmode="decimal" step="0.1" min="0.5" max="20"></div>
+      <div><label for="f-when">Quando</label><input id="f-when" type="datetime-local"></div>
+    </div>
+    <div class="prev" id="f-prev"></div>
+    <div class="btns" style="margin-top:14px">
+      <button class="btn pri" id="f-save" type="button" style="flex:1">Salvar</button>
+      <button class="btn" id="f-cancel" type="button">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var KEY='monitor-cerveja-v1';
+var PRESETS=[{id:'lata',n:'Lata',ml:350,abv:4.8},{id:'ln',n:'Long neck',ml:355,abv:4.8},{id:'gar',n:'Garrafa',ml:600,abv:4.8},{id:'lit',n:'Litrão',ml:1000,abv:4.8},{id:'chope',n:'Chope',ml:300,abv:4.5},{id:'outro',n:'Outro',ml:500,abv:4.8}];
+var DEF={settings:{nome:'Mamãe',peso:65,kmh:4.5,lim:2,orc:0},entries:[],walks:[],prices:{},last:'lata'};
+var S=load();
+var tab='hoje', cur=new Date(), selDay=null, pendDel=null, preset='lata', qty=1, backupMsg='';
+var mon={y:cur.getFullYear(),m:cur.getMonth()};
+var $=function(id){return document.getElementById(id)};
+
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);return merge(o)}}catch(e){}
+  return merge({});
+}
+function merge(o){
+  var s=JSON.parse(JSON.stringify(DEF));
+  if(o&&typeof o==='object'){
+    if(o.settings)for(var k in s.settings)if(o.settings[k]!==undefined)s.settings[k]=o.settings[k];
+    if(Array.isArray(o.entries))s.entries=o.entries.filter(function(e){return e&&isFinite(e.ts)&&isFinite(e.kcal)});
+    if(Array.isArray(o.walks))s.walks=o.walks.filter(function(w){return w&&isFinite(w.ts)&&isFinite(w.min)});
+    if(o.prices&&typeof o.prices==='object')s.prices=o.prices;
+    if(o.last)s.last=o.last;
+  }
+  return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(v,d){var n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:d}
+function n0(v){return Math.round(v).toLocaleString('pt-BR')}
+function n1(v){return v.toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:0})}
+function brl(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function pad(n){return n<10?'0'+n:''+n}
+function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function keyTs(ts){return key(new Date(ts))}
+function localInput(d){return key(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+function calc(ml,abv){var g=ml*abv/100*0.789;return{g:g,kcal:g*7+ml*0.12}}
+function kcalMin(){var kmh=num(S.settings.kmh,4.5),kg=num(S.settings.peso,65);var met=2+0.35*kmh;return met*3.5*kg/200}
+function walkMin(kcal){return kcal/kcalMin()}
+function walkKm(min){return min*num(S.settings.kmh,4.5)/60}
+function fmtMin(m){m=Math.round(m);if(m<60)return m+' min';var h=Math.floor(m/60);return h+' h '+pad(m%60)+' min'}
+
+function agg(list){
+  var a={units:0,ml:0,kcal:0,g:0,cost:0};
+  list.forEach(function(e){a.units+=e.qty;a.ml+=e.ml*e.qty;a.kcal+=e.kcal;a.g+=e.g;a.cost+=e.unit*e.qty});
+  return a;
+}
+function dayEntries(k){return S.entries.filter(function(e){return keyTs(e.ts)===k}).sort(function(a,b){return a.ts-b.ts})}
+function dayWalk(k){return S.walks.filter(function(w){return keyTs(w.ts)===k}).reduce(function(s,w){return s+w.min},0)}
+function monthKeyOf(ts,y,m){var d=new Date(ts);return d.getFullYear()===y&&d.getMonth()===m}
+
+function render(){
+  var h='';
+  if(tab==='hoje')h=viewHoje();else if(tab==='mes')h=viewMes();else h=viewAjustes();
+  $('app').innerHTML=h;
+  $('nav').innerHTML=[['hoje','Hoje'],['mes','Mês'],['ajustes','Ajustes']].map(function(t){return '<button type="button" data-tab="'+t[0]+'" aria-current="'+(tab===t[0])+'">'+t[1]+'</button>'}).join('');
+  $('fab').style.display=tab==='ajustes'?'none':'';
+}
+
+function viewHoje(){
+  var now=new Date(),k=key(now),es=dayEntries(k),a=agg(es),lim=num(S.settings.lim,2),doses=a.g/14;
+  var need=walkMin(a.kcal),done=dayWalk(k),pct=need>0?Math.min(100,done/need*100):0;
+  var st;
+  if(!es.length)st='Nenhuma cerveja registrada hoje.';
+  else if(lim>0&&doses>lim)st='Passou da meta de hoje em '+n1(doses-lim)+' dose(s).';
+  else if(lim>0)st='Dentro da meta. Restam '+n1(lim-doses)+' dose(s).';
+  else st='';
+  var barPct=lim>0?Math.min(100,doses/lim*100):0;
+  var h='<div class="top"><div><h1>'+esc(S.settings.nome)+'</h1><div class="sub">'+now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'</div></div></div>';
+  h+='<section class="card hero"><div class="lbl">Cervejas hoje</div><div class="big">'+n1(a.units)+'</div>';
+  h+='<div class="row"><div><b>'+n1(a.ml/1000)+' L</b><span class="lbl">bebido</span></div><div><b>'+n0(a.kcal)+'</b><span class="lbl">calorias</span></div><div><b>'+brl(a.cost)+'</b><span class="lbl">gasto</span></div></div>';
+  if(lim>0)h+='<div class="bar" role="img" aria-label="Meta do dia"><i style="width:'+barPct+'%"></i></div><div class="status">'+esc(st)+'</div>';
+  h+='</section>';
+  h+='<section class="card walk"><h2>Caminhada para compensar</h2>';
+  if(a.kcal>0){
+    h+='<div class="nums"><div><b>'+fmtMin(need)+'</b><span>de caminhada</span></div><div><b>'+n1(walkKm(need))+' km</b><span>no ritmo de '+n1(num(S.settings.kmh,4.5))+' km/h</span></div><div><b>'+n0(walkKm(need)*1300)+'</b><span>passos</span></div></div>';
+    h+='<div class="prog" role="img" aria-label="Caminhada feita"><i style="width:'+pct+'%"></i></div>';
+    h+='<div>Feito hoje: <b>'+fmtMin(done)+'</b>'+(done>=need?' · compensado':' · faltam '+fmtMin(need-done))+'</div>';
+  }else h+='<div class="empty">Registre uma cerveja para ver quanto precisa caminhar.</div>';
+  h+='<div class="btns" style="margin-top:12px"><button class="btn" data-walk="15" type="button">+15 min</button><button class="btn" data-walk="30" type="button">+30 min</button><button class="btn" data-walk="60" type="button">+1 h</button>'+(done>0?'<button class="btn" data-walkundo type="button">Desfazer</button>':'')+'</div>';
+  h+='<div class="hint">Estimativa pelo peso e ritmo nos Ajustes.</div></section>';
+  h+='<section class="card"><h2>Registros de hoje</h2>';
+  if(!es.length)h+='<div class="empty">Toque em “+ Registrar”.</div>';
+  else h+=entryList(es.slice().reverse());
+  h+='</section>';
+  return h;
+}
+
+function entryList(list){
+  var h='<ul class="list">';
+  list.forEach(function(e){
+    var t=new Date(e.ts);
+    h+='<li><div class="t"><b>'+e.qty+'× '+esc(e.name)+' '+e.ml+' ml</b><span>'+pad(t.getHours())+':'+pad(t.getMinutes())+' · '+n1(e.abv)+'%</span></div><div class="r">'+n0(e.kcal)+' kcal<br>'+brl(e.unit*e.qty)+'</div><button class="x" data-edit="'+e.id+'" type="button" aria-label="Editar registro">Editar</button><button class="x'+(pendDel===e.id?' on':'')+'" data-del="'+e.id+'" type="button" aria-label="Apagar registro">'+(pendDel===e.id?'Apagar?':'✕')+'</button></li>';
+  });
+  return h+'</ul>';
+}
+function viewMes(){
+  var y=mon.y,m=mon.m,dim=new Date(y,m+1,0).getDate();
+  var es=S.entries.filter(function(e){return monthKeyOf(e.ts,y,m)});
+  var a=agg(es),lim=num(S.settings.lim,2),orc=num(S.settings.orc,0);
+  var days=[],i;
+  for(i=1;i<=dim;i++){var k=y+'-'+pad(m+1)+'-'+pad(i);var l=es.filter(function(e){return keyTs(e.ts)===k});var ag=agg(l);days.push({d:i,k:k,a:ag,doses:ag.g/14})}
+  var now=new Date(),isCur=now.getFullYear()===y&&now.getMonth()===m,elapsed=isCur?now.getDate():dim;
+  var withDrink=days.filter(function(d){return d.a.units>0}).length;
+  var free=Math.max(0,elapsed-days.slice(0,elapsed).filter(function(d){return d.a.units>0}).length);
+  var avg=elapsed>0?a.units/elapsed:0;
+  var need=walkMin(a.kcal),done=S.walks.filter(function(w){return monthKeyOf(w.ts,y,m)}).reduce(function(s,w){return s+w.min},0);
+  var name=new Date(y,m,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  var max=Math.max(1,lim*1.3,Math.max.apply(null,days.map(function(d){return d.doses})));
+  var h='<div class="mnav"><button class="btn" data-mm="-1" type="button" aria-label="Mês anterior">‹</button><h2>'+name+'</h2><button class="btn" data-mm="1" type="button" aria-label="Próximo mês">›</button></div>';
+  h+='<div class="tiles">';
+  h+=tile('Cervejas',n1(a.units),n1(a.ml/1000)+' litros');
+  h+=tile('Calorias',n0(a.kcal),'média '+n0(elapsed?a.kcal/elapsed:0)+' por dia');
+  h+=tile('Gasto',brl(a.cost),'média '+brl(elapsed?a.cost/elapsed:0)+' por dia');
+  h+=tile('Média por dia',n1(avg),free+' dia(s) sem beber');
+  h+='</div>';
+  if(orc>0){var op=Math.min(100,a.cost/orc*100);h+='<section class="card"><h2>Orçamento do mês</h2><div>'+brl(a.cost)+' de '+brl(orc)+'</div><div class="prog" style="height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0"><i style="display:block;height:100%;width:'+op+'%;background:'+(a.cost>orc?'var(--bad)':'var(--good)')+'"></i></div><div class="hint">'+(a.cost>orc?'Passou '+brl(a.cost-orc):'Restam '+brl(orc-a.cost))+'</div></section>'}
+  h+='<section class="card walk"><h2>Caminhada do mês</h2><div class="nums"><div><b>'+fmtMin(need)+'</b><span>para compensar ('+n1(walkKm(need))+' km)</span></div><div><b>'+fmtMin(done)+'</b><span>já caminhado</span></div></div><div class="prog"><i style="width:'+(need>0?Math.min(100,done/need*100):0)+'%"></i></div></section>';
+  h+='<section class="card"><h2>Doses por dia</h2><div class="chart" role="group" aria-label="Doses por dia">';
+  days.forEach(function(d){var hh=d.doses/max*100;h+='<button class="c'+(selDay===d.k?' sel':'')+(lim>0&&d.doses>lim?' over':'')+'" data-day="'+d.k+'" type="button" aria-label="Dia '+d.d+': '+n1(d.a.units)+' cervejas"><i style="height:'+hh+'%"></i></button>'});
+  if(lim>0)h+='<div class="lim" style="bottom:'+(lim/max*100)+'%"></div>';
+  h+='</div><div class="axis">'+days.map(function(d){return '<span>'+((d.d===1||d.d%5===0)?d.d:'')+'</span>'}).join('')+'</div>';
+  var sd=days.filter(function(d){return d.k===selDay})[0];
+  h+='<div class="pick">'+(sd?('Dia '+sd.d+': '+n1(sd.a.units)+' cerveja(s), '+n0(sd.a.kcal)+' kcal, '+brl(sd.a.cost)):'Toque numa barra para ver o dia.')+'</div>';
+  if(sd&&sd.a.units>0)h+=entryList(dayEntries(sd.k));
+  h+='<div class="hint">Linha tracejada: meta de '+n1(lim)+' dose(s). 1 dose = 14 g de álcool, quase uma lata de 350 ml.</div></section>';
+  return h;
+}
+function tile(k,v,s){return '<div class="tile"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'}
+
+function viewAjustes(){
+  var s=S.settings;
+  var h='<div class="top"><div><h1>Ajustes</h1></div></div><section class="card">';
+  h+='<label for="s-nome">Nome</label><input id="s-nome" value="'+esc(s.nome)+'">';
+  h+='<div class="two"><div><label for="s-peso">Peso (kg)</label><input id="s-peso" type="number" inputmode="decimal" value="'+s.peso+'"></div><div><label for="s-kmh">Ritmo (km/h)</label><input id="s-kmh" type="number" inputmode="decimal" step="0.1" value="'+s.kmh+'"></div></div>';
+  h+='<div class="hint">Peso e ritmo definem quantos minutos de caminhada compensam as calorias.</div>';
+  h+='<div class="two"><div><label for="s-lim">Meta por dia (doses)</label><input id="s-lim" type="number" inputmode="decimal" step="0.5" value="'+s.lim+'"></div><div><label for="s-orc">Orçamento do mês (R$)</label><input id="s-orc" type="number" inputmode="decimal" value="'+s.orc+'"></div></div>';
+  h+='<div class="hint">Use 0 para desligar a meta ou o orçamento. 1 dose = 14 g de álcool.</div></section>';
+  h+='<section class="card"><h2>Backup</h2><div class="hint" style="margin:0 0 8px">Os dados ficam só neste navegador. Copie o texto abaixo e guarde, por exemplo, numa conversa com você mesmo.</div><div class="btns"><button class="btn" id="b-exp" type="button">Gerar e copiar backup</button><button class="btn" id="b-imp" type="button">Restaurar do texto</button></div><label for="b-txt">Texto do backup</label><textarea id="b-txt" spellcheck="false"></textarea><div class="hint" id="b-msg">'+esc(backupMsg)+'</div></section>';
+  h+='<section class="card"><h2>Apagar tudo</h2><button class="btn warn" id="b-clear" type="button">Apagar todos os registros</button></section>';
+  h+='<div class="note">Os cálculos são estimativas: cerveja comum tem cerca de 135 kcal por lata de 350 ml, e a caminhada varia com o corpo de cada pessoa. O app não substitui conversa com um médico, e se o consumo preocupar, vale procurar um profissional de saúde.</div>';
+  return h;
+}
+
+/* eventos */
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;pendDel=null;render();window.scrollTo(0,0);return}
+  if(t.dataset.del){
+    if(pendDel===t.dataset.del){S.entries=S.entries.filter(function(e){return e.id!==pendDel});pendDel=null;save()}else{pendDel=t.dataset.del}
+    render();return}
+  if(t.dataset.edit){var en=S.entries.filter(function(e){return e.id===t.dataset.edit})[0];if(en)openSheet(en);return}
+  if(t.dataset.walk){S.walks.push({id:uid(),ts:Date.now(),min:parseInt(t.dataset.walk,10)});save();render();return}
+  if(t.hasAttribute('data-walkundo')){var k=key(new Date()),i;for(i=S.walks.length-1;i>=0;i--){if(keyTs(S.walks[i].ts)===k){S.walks.splice(i,1);break}}save();render();return}
+  if(t.dataset.mm){mon.m+=parseInt(t.dataset.mm,10);if(mon.m<0){mon.m=11;mon.y--}if(mon.m>11){mon.m=0;mon.y++}selDay=null;render();return}
+  if(t.dataset.day){selDay=selDay===t.dataset.day?null:t.dataset.day;render();return}
+  if(t.id==='b-exp'){var txt=JSON.stringify(S);$('b-txt').value=txt;try{navigator.clipboard.writeText(txt).then(function(){$('b-msg').textContent='Backup copiado.'},function(){$('b-msg').textContent='Selecione o texto e copie.'})}catch(e){$('b-msg').textContent='Selecione o texto e copie.'}return}
+  if(t.id==='b-imp'){try{var o=JSON.parse($('b-txt').value);if(!o||!Array.isArray(o.entries))throw 0;S=merge(o);save();backupMsg='Backup restaurado: '+S.entries.length+' registros.';render()}catch(e){$('b-msg').textContent='Texto inválido. Cole o backup completo.'}return}
+  if(t.id==='b-clear'){if(t.dataset.ok){S=merge({});save();backupMsg='Tudo apagado.';render()}else{t.dataset.ok='1';t.textContent='Toque de novo para confirmar'}return}
+});
+document.addEventListener('change',function(ev){
+  var id=ev.target.id;if(id.indexOf('s-')!==0)return;
+  var s=S.settings;
+  if(id==='s-nome')s.nome=ev.target.value.trim()||'Mamãe';
+  if(id==='s-peso')s.peso=Math.min(250,Math.max(30,num(ev.target.value,65)));
+  if(id==='s-kmh')s.kmh=Math.min(8,Math.max(2,num(ev.target.value,4.5)));
+  if(id==='s-lim')s.lim=Math.max(0,num(ev.target.value,2));
+  if(id==='s-orc')s.orc=Math.max(0,num(ev.target.value,0));
+  save();render();
+});
+
+/* registrar */
+var cart={};
+function resetCart(){cart={};PRESETS.forEach(function(p){cart[p.id]={q:0,price:S.prices[p.id]!==undefined?S.prices[p.id]:'',ml:p.ml}})}
+function rows(){
+  $('f-rows').innerHTML=PRESETS.map(function(p){var c=cart[p.id];
+    return '<div class="rw"><div class="rn"><b>'+p.n+'</b><span>'+(p.id==='outro'?'tamanho livre':p.ml+' ml')+'</span></div>'+
+    '<input type="number" inputmode="decimal" step="0.01" min="0" data-pr="'+p.id+'" placeholder="R$ cada" aria-label="Preço de cada '+p.n+'" value="'+c.price+'">'+
+    '<div class="step"><button type="button" data-qm="'+p.id+'" aria-label="Menos '+p.n+'">−</button><output>'+c.q+'</output><button type="button" data-qp="'+p.id+'" aria-label="Mais '+p.n+'">+</button></div>'+
+    (p.id==='outro'&&c.q>0?'<div class="sub"><label for="f-oml">Tamanho (ml)</label><input id="f-oml" type="number" inputmode="numeric" min="1" max="3000" data-oml="1" value="'+c.ml+'"></div>':'')+'</div>'}).join('');
+}
+function prev(){
+  var abv=num($('f-abv').value,0),q=0,kc=0,cost=0;
+  PRESETS.forEach(function(p){var c=cart[p.id];if(c.q>0){var ml=p.id==='outro'?num(c.ml,0):p.ml;q+=c.q;kc+=calc(ml,abv).kcal*c.q;cost+=num(c.price,0)*c.q}});
+  $('f-prev').textContent=q?(q+' cerveja(s) = '+n0(kc)+' kcal · '+brl(cost)+' · caminhada de '+fmtMin(walkMin(kc))):'Toque em + para escolher o que foi bebido.';
+}
+var editId=null;
+function openSheet(en){
+  if(en&&en.id){
+    editId=en.id;resetCart();
+    var p=PRESETS.filter(function(x){return x.n===en.name})[0]||PRESETS[PRESETS.length-1];
+    cart[p.id].q=en.qty;cart[p.id].price=en.unit;cart[p.id].ml=en.ml;
+    $('f-abv').value=en.abv;$('f-when').value=localInput(new Date(en.ts));
+  }else{editId=null;resetCart();$('f-abv').value=4.8;$('f-when').value=localInput(new Date())}
+  $('f-title').textContent=editId?'Editar registro':'Registrar cerveja';
+  $('f-save').textContent=editId?'Salvar alterações':'Salvar';
+  rows();prev();$('sheet').hidden=false;
+}
+function closeSheet(){$('sheet').hidden=true}
+$('fab').addEventListener('click',function(){openSheet()});
+$('f-cancel').addEventListener('click',closeSheet);
+$('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))closeSheet()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+$('f-rows').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  var id=b.dataset.qp||b.dataset.qm;if(!id)return;
+  cart[id].q=Math.max(0,Math.min(48,cart[id].q+(b.dataset.qp?1:-1)));rows();prev()});
+$('f-rows').addEventListener('input',function(e){var t=e.target;
+  if(t.dataset.pr)cart[t.dataset.pr].price=t.value;
+  if(t.dataset.oml)cart.outro.ml=t.value;
+  prev()});
+$('f-abv').addEventListener('input',prev);
+$('f-save').addEventListener('click',function(){
+  var abv=num($('f-abv').value,0),ts=new Date($('f-when').value).getTime();if(!isFinite(ts))ts=Date.now();
+  var added=0,bad=false;
+  PRESETS.forEach(function(p){var c=cart[p.id];if(c.q>0){var ml=p.id==='outro'?num(c.ml,0):p.ml;if(ml<=0||abv<=0){bad=true}}});
+  if(abv<=0||bad){$('f-prev').textContent='Informe o tamanho e o teor alcoólico.';return}
+  if(editId&&PRESETS.some(function(p){return cart[p.id].q>0}))S.entries=S.entries.filter(function(e){return e.id!==editId});
+  PRESETS.forEach(function(p){var c=cart[p.id];if(c.q>0){
+    var ml=p.id==='outro'?num(c.ml,0):p.ml,pr=Math.max(0,num(c.price,0)),k=calc(ml,abv);
+    S.entries.push({id:uid(),ts:ts,name:p.n,ml:ml,abv:abv,qty:c.q,unit:pr,kcal:k.kcal*c.q,g:k.g*c.q});
+    S.prices[p.id]=pr;added++}});
+  if(!added){$('f-prev').textContent='Escolha pelo menos uma cerveja com o botão +.';return}
+  var wasEdit=!!editId;editId=null;save();closeSheet();if(!wasEdit)tab='hoje';render();
+});
+
+render();
+})();
+</script>
+</body>
+</html>
